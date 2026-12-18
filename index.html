@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -24,6 +24,7 @@
         <span>MANAFALL</span>
       </a>
       <nav class="links">
+        <a href="demo.html">Demo</a>
         <a href="play.html">Play</a>
         <a href="#trailer">Trailer</a>
         <a href="#features">Features</a>
@@ -52,6 +53,10 @@
           <a class="btn primary" id="playBtnTop" href="play.html">
             <span>Play in browser</span>
             <small>Online WebGL demo</small>
+          </a>
+          <a class="btn ghost" id="demoBtnTop" href="demo.html">
+            <span>Play the quick demo</span>
+            <small>Orian trading - in browser, no download</small>
           </a>
           <a class="btn ghost" id="downloadBtnTop" href="#download">
             <span>Download for Windows</span>
@@ -155,9 +160,13 @@
     <section id="play" class="panel reveal">
       <div class="panel-inner">
         <h2>Play in browser</h2>
-        <p class="panel-copy">True online WebGL demo — join a live WebSocket session from Chrome. Small plaza, not the full island or Sealclash.</p>
-        <a class="btn primary wide" id="playBtn" href="play.html">
-          <span>Open browser demo</span>
+        <p class="panel-copy">Play the Manafall trading demo right here in your browser - no download, works on phone and desktop. It uses the real Orian caravan market rules: card limits, sell pressure, price recovery, and the trader purse.</p>
+        <a class="btn primary wide" id="demoBtn" href="demo.html">
+          <span>Play the trading demo</span>
+        </a>
+        <p class="panel-copy" style="margin-top:18px;">Want the full 3D world? Open the online WebGL demo - join a live WebSocket session from Chrome. Small plaza, not the full island or Sealclash.</p>
+        <a class="btn ghost wide" id="playBtn" href="play.html">
+          <span>Open the online WebGL demo</span>
         </a>
         <p class="note ready" id="playNote">Works best on desktop Chrome. HTTPS pages need a <code>wss://</code> demo host (or pass <code>?connect=host:port</code>).</p>
       </div>

@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manafall - Orian Caravan Trader Demo</title>
+  <meta name="description" content="Play a free Manafall trading demo in your browser. Buy and sell at the Orian caravan market. Watch sell prices drop when you flood the stall, then recover over time." />
+  <link rel="icon" href="assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .demo-shell { max-width: 1180px; margin: 0 auto; padding: 18px 22px 60px; }
+    .demo-bar {
+      display: flex; flex-wrap: wrap; gap: 12px 18px;
+      align-items: flex-end; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .demo-bar h1 {
+      font-family: var(--display); font-size: clamp(1.6rem, 3.4vw, 2.3rem);
+      margin: 0 0 6px; letter-spacing: .03em;
+    }
+    .demo-kicker {
+      text-transform: uppercase; letter-spacing: .18em; font-size: .74rem;
+      color: var(--ice); margin: 0 0 8px;
+    }
+    .demo-sub { color: var(--muted); margin: 0; max-width: 62ch; line-height: 1.5; }
+    .demo-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .goal {
+      background: linear-gradient(135deg, rgba(125,211,255,.10), rgba(183,148,255,.08));
+      border: 1px solid rgba(125,211,255,.28);
+      border-radius: 18px; padding: 18px 20px; margin: 0 0 18px;
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px 24px;
+      align-items: center;
+    }
+    .goal h2 {
+      font-family: var(--display); font-size: 1.2rem; margin: 0 0 6px; text-align: left;
+    }
+    .goal p { margin: 0; color: var(--muted); line-height: 1.45; }
+    .goal p strong { color: var(--text); }
+    .goal-metrics { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+    .metric {
+      min-width: 92px; padding: 10px 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: rgba(5,8,15,.55);
+      display: grid; gap: 2px; text-align: center;
+    }
+    .metric strong { font-family: var(--display); font-size: 1.3rem; color: var(--text); }
+    .metric span {
+      font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+    }
+    .metric.gold strong { color: #ffd77a; }
+    .metric.purse strong { color: var(--ice); }
+
+    .win-box {
+      display: none; margin: 0 0 18px; padding: 18px 20px;
+      border: 1px solid rgba(98,224,168,.5); border-radius: 18px;
+      background: linear-gradient(135deg, rgba(98,224,168,.16), rgba(125,211,255,.08));
+      align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .win-box.show { display: flex; }
+    .win-box h2 {
+      font-family: var(--display); color: var(--ok); font-size: 1.35rem;
+      margin: 0 0 4px; text-align: left;
+    }
+    .win-box p { margin: 0; color: var(--muted); }
+    .win-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .trade-grid {
+      display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px;
+      align-items: start;
+    }
+    .stall {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 20px; padding: 18px 18px 14px;
+      box-shadow: var(--shadow); backdrop-filter: blur(12px);
+    }
+    .stall h2 {
+      font-family: var(--display); font-size: 1.25rem; margin: 0 0 4px; text-align: left;
+    }
+    .stall-note { color: var(--muted); font-size: .86rem; margin: 0 0 14px; }
+
+    .listing {
+      display: grid; grid-template-columns: 42px 1fr auto; gap: 12px;
+      align-items: center; padding: 11px 12px; border-radius: 14px;
+      border: 1px solid transparent; transition: background .15s ease, border-color .15s ease;
+    }
+    .listing + .listing { margin-top: 6px; }
+    .listing:hover { background: rgba(255,255,255,.035); border-color: var(--line); }
+    .listing.is-card {
+      background: linear-gradient(135deg, rgba(183,148,255,.13), rgba(125,211,255,.06));
+      border-color: rgba(183,148,255,.32);
+    }
+    .glyph {
+      width: 42px; height: 42px; border-radius: 12px;
+      display: grid; place-items: center;
+      font-family: var(--display); font-weight: 700; font-size: .95rem;
+      letter-spacing: .02em; color: #041018;
+      background: linear-gradient(135deg, #8ae0ff, #7a6cff);
+    }
+    .glyph.g-herb { background: linear-gradient(135deg, #8ef0b7, #42b884); }
+    .glyph.g-metal { background: linear-gradient(135deg, #cfd8e6, #8794aa); }
+    .glyph.g-potion { background: linear-gradient(135deg, #ff9ad5, #c463ff); }
+    .glyph.g-gear { background: linear-gradient(135deg, #ffd77a, #e0903a); }
+    .glyph.g-card { background: linear-gradient(135deg, #e9d5ff, #a97bff); }
+    .glyph.g-dart { background: linear-gradient(135deg, #9be8a8, #4f9c67); }
+    .item-name { font-weight: 600; line-height: 1.25; }
+    .item-meta {
+      color: var(--muted); font-size: .8rem; margin-top: 2px;
+      display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center;
+    }
+    .tag {
+      font-size: .68rem; text-transform: uppercase; letter-spacing: .08em;
+      padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--line); color: var(--muted);
+    }
+    .tag.card { color: #dcc7ff; border-color: rgba(183,148,255,.45); }
+    .tag.contraband { color: #ffb3ad; border-color: rgba(255,94,91,.4); }
+    .buy-col { display: flex; align-items: center; gap: 10px; }
+    .price { font-weight: 700; white-space: nowrap; }
+    .price small { display: block; font-weight: 400; color: var(--muted); font-size: .72rem; text-align: right; }
+    .buy-btn {
+      border: none; cursor: pointer; border-radius: 10px;
+      padding: 9px 13px; font-weight: 700; font-size: .86rem;
+      color: #041018; font-family: var(--font);
+      background: linear-gradient(135deg, #8ae0ff, #4aa3e8 55%, #7a6cff);
+      transition: transform .15s ease, filter .15s ease;
+      white-space: nowrap;
+    }
+    .buy-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    .buy-btn:disabled { opacity: .38; cursor: not-allowed; filter: grayscale(.3); }
+    .buy-btn.ghost {
+      background: rgba(255,255,255,.06); color: var(--text);
+      border: 1px solid var(--line); font-weight: 600;
+    }
+    .buy-btn.ghost:hover:not(:disabled) { border-color: rgba(125,211,255,.5); }
+
+    .sell-row { padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(5,8,15,.35); }
+    .sell-row + .sell-row { margin-top: 8px; }
+    .sell-top { display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: center; }
+    .sell-btns { display: flex; gap: 8px; align-items: center; }
+    .press-wrap { margin-top: 10px; }
+    .press-bar {
+      height: 6px; border-radius: 999px; background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+    .press-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #ffd77a, #ff8a6a 55%, #ff5e5b);
+      transition: width .2s linear;
+    }
+    .press-text {
+      display: flex; justify-content: space-between; gap: 10px;
+      margin-top: 5px; font-size: .78rem; color: var(--muted);
+    }
+    .press-text strong { color: #ffc48a; font-weight: 600; }
+    .sell-btns .price small { display: none; }
+    .empty-note { color: var(--muted); font-size: .9rem; margin: 8px 0 2px; }
+
+    .log-panel {
+      margin-top: 18px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 20px; padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .log-panel h2 { font-family: var(--display); font-size: 1.1rem; margin: 0 0 8px; text-align: left; }
+    .log-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .log-list li {
+      font-size: .9rem; color: var(--muted);
+      padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.03);
+      border-left: 3px solid var(--line);
+    }
+    .log-list li.ok { color: var(--text); border-left-color: var(--ok); }
+    .log-list li.warn { color: #ffd0a8; border-left-color: #ff8a6a; }
+    .log-list li.tip { border-left-color: var(--ice); }
+    .how {
+      margin-top: 18px; color: var(--muted); font-size: .9rem; line-height: 1.5;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 20px; padding: 16px 18px;
+    }
+    .how h2 { font-family: var(--display); font-size: 1.1rem; color: var(--text); margin: 0 0 8px; text-align: left; }
+    .how ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+    .how strong { color: var(--text); font-weight: 600; }
+    .how a { color: var(--ice); text-decoration: none; }
+    .how a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .trade-grid { grid-template-columns: 1fr; }
+      .goal { grid-template-columns: 1fr; }
+      .goal-metrics { justify-content: flex-start; }
+    }
+    @media (max-width: 560px) {
+      .listing, .sell-top { grid-template-columns: 36px 1fr; }
+      .buy-col { grid-column: 2; justify-content: flex-start; }
+      .sell-btns { grid-column: 2; }
+      .glyph { width: 36px; height: 36px; border-radius: 10px; font-size: .82rem; }
+      .demo-shell { padding: 14px 14px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="aurora" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/symbol.png" alt="" width="40" height="40" />
+        <span>MANAFALL</span>
+      </a>
+      <nav class="links">
+        <a href="index.html">Home</a>
+        <a href="demo.html" aria-current="page">Demo</a>
+        <a href="play.html">Play</a>
+        <a href="index.html#download">Download</a>
+        <a id="discordNav" href="https://discord.gg/CH8GjWaDnx" target="_blank" rel="noopener noreferrer">Discord</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="demo-shell">
+    <div class="demo-bar">
+      <div>
+        <p class="demo-kicker">Browser demo - no download</p>
+        <h1>Orian Caravan Trader</h1>
+        <p class="demo-sub">You meet the Orian caravan at dusk. Their glass prices are high, and their purse is small.
+          Trade well, buy the Sealclash card, and keep enough coin to leave.</p>
+      </div>
+      <div class="demo-actions">
+        <a class="btn ghost" href="index.html">Back to site</a>
+        <button type="button" class="btn ghost" id="resetTop" style="cursor:pointer;font-family:var(--font);">Reset demo</button>
+      </div>
+    </div>
+
+    <section class="goal" aria-label="Goal and status">
+      <div>
+        <h2>Your goal</h2>
+        <p>Buy the <strong>MISDEALT</strong> Sealclash card for <strong>75 gold</strong> and still hold at least <strong>25 gold</strong>.
+          You start with 35 gold and a bag of goods to sell. Try selling a few at a time and watch the price bar.</p>
+      </div>
+      <div class="goal-metrics">
+        <div class="metric gold"><strong id="goldVal">35</strong><span>Your gold</span></div>
+        <div class="metric purse"><strong id="purseVal">180</strong><span>Trader purse</span></div>
+        <div class="metric"><strong id="bagVal">3/6</strong><span>Bag slots</span></div>
+      </div>
+    </section>
+
+    <section class="win-box" id="winBox" aria-live="polite">
+      <div>
+        <h2>Demo complete</h2>
+        <p id="winText">You bought the Sealclash card and kept your coin. That is the Orian market loop.</p>
+      </div>
+      <div class="win-cta">
+        <button type="button" class="btn primary" id="playAgain" style="cursor:pointer;font-family:var(--font);"><span>Play again</span></button>
+        <a class="btn ghost" href="index.html#download"><span>Download Manafall</span></a>
+      </div>
+    </section>
+
+    <div class="trade-grid">
+      <section class="stall" aria-label="Orian trader stock">
+        <h2>Orian stock</h2>
+        <p class="stall-note">Buy prices are fixed. Stock is limited for this visit.</p>
+        <div id="stockList"></div>
+      </section>
+
+      <section class="stall" aria-label="Your bag">
+        <h2>Your bag</h2>
+        <p class="stall-note">The trader pays less for each unit you sell in a rush. The price recovers over time.</p>
+        <div id="bagList"></div>
+      </section>
+    </div>
+
+    <section class="log-panel" aria-label="Trade log">
+      <h2>Trade log</h2>
+      <ul class="log-list" id="logList" aria-live="polite"></ul>
+    </section>
+
+    <section class="how">
+      <h2>What this demo shows</h2>
+      <ul>
+        <li><strong>Sealclash cards are limited to one per trade.</strong> The card button asks for three, and the trader still sells one and charges for one.</li>
+        <li><strong>Sell pressure.</strong> Every unit you sell adds pressure to that item. The sell price drops as pressure rises (down to 32% at full pressure).</li>
+        <li><strong>Pressure recovers.</strong> Pressure falls by itself over time, so wait a moment and the sell price climbs back to normal.</li>
+        <li><strong>Small caravan purse.</strong> The trader can only pay what is in the purse. Buying from the trader refills it.</li>
+        <li><strong>Bag slots.</strong> You have five slots. A new item type needs a free slot. Sell something first if the bag is full.</li>
+      </ul>
+      <p style="margin:12px 0 0;">The same rules run in the full game. <a href="index.html#download">Get the Windows build</a> to explore the whole world.</p>
+    </section>
+  </main>
+
+  <script src="aurora.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var UNITS_FOR_MAX = 48;
+      var MIN_SELL_MULT = 0.32;
+      var DECAY_PER_SECOND = 1.75;
+      var BUYBACK = 0.48;
+      var MAX_SLOTS = 5;
+      var START_GOLD = 35;
+      var START_PURSE = 180;
+      var GOAL_GOLD = 25;
+      var GOAL_CARD = 'card';
+
+      var ITEMS = {
+        dart:    { id: 'dart',    name: 'Poison Dart',    kind: 'Contraband',    tag: 'contraband', glyph: 'PD', cls: 'g-dart',   price: 13, stock: 10, intrinsic: 12, sellable: true,  card: false },
+        moon:    { id: 'moon',    name: 'Moonpetal',      kind: 'Herb',          tag: '',           glyph: 'MP', cls: 'g-herb',   price: 9,  stock: 8,  intrinsic: 10, sellable: true,  card: false },
+        iron:    { id: 'iron',    name: 'Iron Ingot',     kind: 'Metal',         tag: '',           glyph: 'II', cls: 'g-metal',  price: 29, stock: 4,  intrinsic: 30, sellable: true,  card: false },
+        draught: { id: 'draught', name: 'Healing Draught',kind: 'Potion',        tag: '',           glyph: 'HD', cls: 'g-potion', price: 18, stock: 5,  intrinsic: 15, sellable: true,  card: false },
+        cloak:   { id: 'cloak',   name: 'Fine Cloak',     kind: 'Gear',          tag: '',           glyph: 'FC', cls: 'g-gear',   price: 40, stock: 2,  intrinsic: 38, sellable: true,  card: false },
+        card:    { id: 'card',    name: 'MISDEALT',       kind: 'Sealclash card',tag: 'card',       glyph: 'SC', cls: 'g-card',   price: 75, stock: 1,  intrinsic: 0,  sellable: false, card: true }
+      };
+      var STOCK_ORDER = ['card', 'cloak', 'iron', 'draught', 'dart', 'moon'];
+
+      var state = null;
+      var bagRows = {};
+      var stockRows = {};
+      var logLines = [];
+      var lastFrame = 0;
+
+      var el = {
+        gold: document.getElementById('goldVal'),
+        purse: document.getElementById('purseVal'),
+        bag: document.getElementById('bagVal'),
+        stockList: document.getElementById('stockList'),
+        bagList: document.getElementById('bagList'),
+        logList: document.getElementById('logList'),
+        winBox: document.getElementById('winBox'),
+        winText: document.getElementById('winText')
+      };
+
+      function freshState() {
+        return {
+          gold: START_GOLD,
+          purse: START_PURSE,
+          stock: { dart: 10, moon: 8, iron: 4, draught: 5, cloak: 2, card: 1 },
+          bag: { dart: 24, moon: 12, iron: 3 },
+          pressure: {},   // item id -> saturation units (float)
+          won: false,
+          trades: 0
+        };
+      }
+
+      function pressurePercent(units) {
+        if (units <= 0) return 0;
+        var p = Math.round(units / UNITS_FOR_MAX * 100);
+        return Math.max(0, Math.min(100, p));
+      }
+
+      function sellMultiplier(units) {
+        var t = Math.max(0, Math.min(1, pressurePercent(units) / 100));
+        return 1 + (MIN_SELL_MULT - 1) * t;
+      }
+
+      function sellUnit(item) {
+        var units = state.pressure[item.id] || 0;
+        var base = Math.max(1, Math.round(item.intrinsic * BUYBACK));
+        var mult = sellMultiplier(units);
+        return Math.max(1, Math.round(base * mult));
+      }
+
+      function baseSellUnit(item) {
+        return Math.max(1, Math.round(item.intrinsic * BUYBACK));
+      }
+
+      function bagCount() {
+        var n = 0;
+        for (var k in state.bag) if (state.bag[k] > 0) n++;
+        return n;
+      }
+
+      function addLog(text, cls) {
+        logLines.unshift({ text: text, cls: cls || '' });
+        if (logLines.length > 7) logLines.length = 7;
+        renderLog();
+      }
+
+      function renderLog() {
+        var html = '';
+        for (var i = 0; i < logLines.length; i++) {
+          var line = logLines[i];
+          var safe = String(line.text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          html += '<li class="' + line.cls + '">' + safe + '</li>';
+        }
+        el.logList.innerHTML = html;
+      }
+
+      function glyphHtml(item) {
+        return '<div class="glyph ' + item.cls + '" aria-hidden="true">' + item.glyph + '</div>';
+      }
+
+      function renderStock() {
+        var html = '';
+        stockRows = {};
+        for (var i = 0; i < STOCK_ORDER.length; i++) {
+          var item = ITEMS[STOCK_ORDER[i]];
+          var stock = state.stock[item.id];
+          var isCard = !!item.card;
+          var btnLabel = isCard ? 'Buy 3 (limit 1)' : 'Buy 1';
+          html += '<div class="listing' + (isCard ? ' is-card' : '') + '" data-id="' + item.id + '">' +
+            glyphHtml(item) +
+            '<div>' +
+              '<div class="item-name">' + item.name + '</div>' +
+              '<div class="item-meta">' +
+                '<span class="tag' + (item.tag ? ' ' + item.tag : '') + '">' + item.kind + '</span>' +
+                '<span class="stock-line">Stock: <span class="stock-val" data-stock="' + item.id + '">' + stock + '</span></span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="buy-col">' +
+              '<span class="price">' + item.price + 'g<small>each</small></span>' +
+              '<button type="button" class="buy-btn" data-buy="' + item.id + '">' + btnLabel + '</button>' +
+            '</div>' +
+          '</div>';
+        }
+        el.stockList.innerHTML = html;
+        var btns = el.stockList.querySelectorAll('[data-buy]');
+        for (var b = 0; b < btns.length; b++) {
+          (function (btn) {
+            btn.addEventListener('click', function () { buy(btn.getAttribute('data-buy')); });
+          })(btns[b]);
+        }
+      }
+
+      function renderBag() {
+        var html = '';
+        bagRows = {};
+        var order = ['dart', 'moon', 'iron', 'draught', 'cloak'];
+        var any = false;
+        for (var i = 0; i < order.length; i++) {
+          var item = ITEMS[order[i]];
+          var count = state.bag[item.id] || 0;
+          if (count <= 0) continue;
+          any = true;
+          html += '<div class="sell-row" data-id="' + item.id + '">' +
+            '<div class="sell-top">' +
+              glyphHtml(item) +
+              '<div>' +
+                '<div class="item-name">' + item.name + ' <span class="tag">x<span class="bag-count" data-count="' + item.id + '">' + count + '</span></span></div>' +
+                '<div class="item-meta">' +
+                  '<span>Base price: ' + baseSellUnit(item) + 'g</span>' +
+                  '<span class="tag' + (item.tag ? ' ' + item.tag : '') + '">' + item.kind + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="sell-btns">' +
+                '<span class="price"><span class="sell-unit" data-unit="' + item.id + '">' + sellUnit(item) + '</span>g<small>each now</small></span>' +
+                '<button type="button" class="buy-btn" data-sell1="' + item.id + '">Sell 1</button>' +
+                '<button type="button" class="buy-btn" data-sell8="' + item.id + '">Sell 8</button>' +
+                '<button type="button" class="buy-btn ghost" data-sellall="' + item.id + '">All</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="press-wrap">' +
+              '<div class="press-bar" role="progressbar" aria-label="' + item.name + ' sell pressure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
+                '<div class="press-fill"></div>' +
+              '</div>' +
+              '<div class="press-text"><span class="press-label">Sell pressure <strong>0%</strong></span><span class="press-effect">Price x1.00</span></div>' +
+            '</div>' +
+          '</div>';
+        }
+        if (!any) {
+          html = '<p class="empty-note">Your bag is empty. Buy something from the Orian stock to sell later.</p>';
+        }
+        el.bagList.innerHTML = html;
+
+        var rows = el.bagList.querySelectorAll('.sell-row');
+        for (var r = 0; r < rows.length; r++) {
+          var row = rows[r];
+          var id = row.getAttribute('data-id');
+          bagRows[id] = {
+            row: row,
+            unit: row.querySelector('.sell-unit'),
+            count: row.querySelector('.bag-count'),
+            bar: row.querySelector('.press-bar'),
+            fill: row.querySelector('.press-fill'),
+            label: row.querySelector('.press-label strong'),
+            effect: row.querySelector('.press-effect'),
+            sell1: row.querySelector('[data-sell1]'),
+            sell8: row.querySelector('[data-sell8]'),
+            sellAll: row.querySelector('[data-sellall]')
+          };
+        }
+        var s1 = el.bagList.querySelectorAll('[data-sell1]');
+        for (var a = 0; a < s1.length; a++) {
+          (function (btn) {
+            btn.addEventListener('click', function () { sell(btn.getAttribute('data-sell1'), 1); });
+          })(s1[a]);
+        }
+        var s8 = el.bagList.querySelectorAll('[data-sell8]');
+        for (var e = 0; e < s8.length; e++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              var id = btn.getAttribute('data-sell8');
+              sell(id, Math.min(8, state.bag[id] || 0));
+            });
+          })(s8[e]);
+        }
+        var sa = el.bagList.querySelectorAll('[data-sellall]');
+        for (var c = 0; c < sa.length; c++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              var id = btn.getAttribute('data-sellall');
+              sell(id, state.bag[id] || 0);
+            });
+          })(sa[c]);
+        }
+      }
+
+      function updateDynamic() {
+        el.gold.textContent = String(state.gold);
+        el.purse.textContent = String(state.purse);
+        el.bag.textContent = bagCount() + '/' + MAX_SLOTS;
+
+        // Sell rows: unit price, pressure bar, button states.
+        for (var id in bagRows) {
+          var row = bagRows[id];
+          if (!row) continue;
+          var item = ITEMS[id];
+          var count = state.bag[id] || 0;
+          if (count <= 0) continue;
+          var units = state.pressure[id] || 0;
+          var pct = pressurePercent(units);
+          var mult = sellMultiplier(units);
+          if (row.unit) row.unit.textContent = String(sellUnit(item));
+          if (row.count) row.count.textContent = String(count);
+          if (row.fill) row.fill.style.width = pct + '%';
+          if (row.bar) row.bar.setAttribute('aria-valuenow', String(pct));
+          if (row.label) row.label.textContent = pct + '%';
+          if (row.effect) row.effect.textContent = 'Price x' + mult.toFixed(2);
+          if (row.sell1) row.sell1.disabled = count <= 0;
+          if (row.sell8) row.sell8.disabled = count <= 0;
+          if (row.sellAll) row.sellAll.disabled = count <= 0;
+        }
+
+        // Buy buttons: afford, stock, bag space.
+        var used = bagCount();
+        for (var s = 0; s < STOCK_ORDER.length; s++) {
+          var itemId = STOCK_ORDER[s];
+          var it = ITEMS[itemId];
+          var btn = el.stockList.querySelector('[data-buy="' + itemId + '"]');
+          var stockEl = el.stockList.querySelector('[data-stock="' + itemId + '"]');
+          if (stockEl) stockEl.textContent = String(state.stock[itemId]);
+          if (!btn) continue;
+          var owns = (state.bag[itemId] || 0) > 0;
+          var hasSlot = owns || used < MAX_SLOTS;
+          btn.disabled = state.won || state.stock[itemId] <= 0 || state.gold < it.price || !hasSlot;
+        }
+      }
+
+      function refreshAll() {
+        renderStock();
+        renderBag();
+        updateDynamic();
+      }
+
+      function buy(id) {
+        if (state.won) return;
+        var item = ITEMS[id];
+        if (!item) return;
+        var requested = item.card ? 3 : 1;
+        // Sealclash cards clamp to one per trade, like the real Orian market.
+        var qty = item.card ? 1 : requested;
+        var clamped = item.card && requested > 1;
+        var price = item.price;
+
+        if (state.stock[id] <= 0) {
+          addLog('Out of stock.', 'warn');
+          return;
+        }
+        if (state.gold < price * qty) {
+          addLog('Not enough gold.', 'warn');
+          return;
+        }
+        var owns = (state.bag[id] || 0) > 0;
+        if (!owns && bagCount() >= MAX_SLOTS) {
+          addLog('Bag is full - sell an item first.', 'warn');
+          return;
+        }
+
+        state.gold -= price * qty;
+        state.purse += price * qty;
+        state.stock[id] -= qty;
+        state.bag[id] = (state.bag[id] || 0) + qty;
+        state.trades++;
+
+        if (clamped) {
+          addLog('Sealclash card limit: requested 3, bought 1x ' + item.name + ' for ' + (price * qty) + ' gold.', 'ok');
+        } else {
+          addLog('Bought ' + qty + 'x ' + item.name + ' - spent ' + (price * qty) + ' gold.', 'ok');
+        }
+
+        refreshAll();
+        checkWin();
+
+        if (!state.won && item.card) {
+          var still = GOAL_GOLD - state.gold;
+          if (still > 0) addLog('You have the card. Sell goods to get ' + still + ' more gold.', 'tip');
+        }
+      }
+
+      function sell(id, qty) {
+        if (state.won) return;
+        var item = ITEMS[id];
+        if (!item || !item.sellable) return;
+        var have = state.bag[id] || 0;
+        if (have <= 0) return;
+        qty = Math.min(Math.max(1, qty), have);
+        var unit = sellUnit(item);
+        var total = unit * qty;
+
+        if (state.purse < total) {
+          addLog('The trader cannot afford that. The purse holds ' + state.purse + ' gold.', 'warn');
+          return;
+        }
+
+        var unitsBefore = state.pressure[id] || 0;
+        var pctBefore = pressurePercent(unitsBefore);
+
+        state.bag[id] = have - qty;
+        if (state.bag[id] <= 0) delete state.bag[id];
+        state.gold += total;
+        state.purse -= total;
+        state.pressure[id] = unitsBefore + qty;
+        state.trades++;
+
+        var pctAfter = pressurePercent(state.pressure[id]);
+        var suffix = pctAfter > 0
+          ? ' Sell pressure rose from ' + pctBefore + '% to ' + pctAfter + '% - the trader now pays less per unit.'
+          : '';
+        addLog('Sold ' + qty + 'x ' + item.name + ' - gained ' + total + ' gold (' + unit + 'g each).' + suffix, 'ok');
+
+        refreshAll();
+        checkWin();
+      }
+
+      function checkWin() {
+        if (state.won) return;
+        var hasCard = (state.bag[GOAL_CARD] || 0) > 0;
+        if (hasCard && state.gold >= GOAL_GOLD) {
+          state.won = true;
+          el.winText.textContent = 'You bought ' + ITEMS[GOAL_CARD].name + ' and held ' + state.gold + ' gold. Trades made: ' + state.trades + '.';
+          el.winBox.classList.add('show');
+          updateDynamic();
+          if (typeof el.winBox.scrollIntoView === 'function') {
+            el.winBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      }
+
+      function reset() {
+        state = freshState();
+        logLines = [];
+        el.winBox.classList.remove('show');
+        addLog('You meet the Orian caravan with ' + START_GOLD + ' gold and goods to sell.', 'tip');
+        refreshAll();
+      }
+
+      function tick() {
+        var ts = (window.performance && performance.now) ? performance.now() : Date.now();
+        if (!lastFrame) lastFrame = ts;
+        var dt = Math.min(0.5, (ts - lastFrame) / 1000);
+        lastFrame = ts;
+
+        for (var k in state.pressure) {
+          var v = state.pressure[k] - DECAY_PER_SECOND * dt;
+          if (v <= 0.05) delete state.pressure[k];
+          else state.pressure[k] = v;
+        }
+        updateDynamic();
+      }
+
+      document.getElementById('resetTop').addEventListener('click', reset);
+      document.getElementById('playAgain').addEventListener('click', reset);
+      var dn = document.getElementById('discordNav');
+      if (dn) dn.href = 'https://discord.gg/CH8GjWaDnx';
+
+      reset();
+      window.setInterval(tick, 50);
+    })();
+  </script>
+</body>
+</html>
