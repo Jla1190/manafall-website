@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Manafall - Orian Caravan Trader Demo</title>
-  <meta name="description" content="Play a free Manafall trading demo in your browser. Buy and sell at the Orian caravan market. Watch sell prices drop when you flood the stall, then recover over time." />
+  <title>Manafall - Build a Home Demo</title>
+  <meta name="description" content="Play a free Manafall browser demo. Gather wood and stone, build a cabin of your own, light the fire, and rest as the Orian caravan arrives at dusk." />
   <link rel="icon" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,153 +25,229 @@
       text-transform: uppercase; letter-spacing: .18em; font-size: .74rem;
       color: var(--ice); margin: 0 0 8px;
     }
-    .demo-sub { color: var(--muted); margin: 0; max-width: 62ch; line-height: 1.5; }
+    .demo-sub { color: var(--muted); margin: 0; max-width: 64ch; line-height: 1.5; }
     .demo-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
-    .goal {
-      background: linear-gradient(135deg, rgba(125,211,255,.10), rgba(183,148,255,.08));
-      border: 1px solid rgba(125,211,255,.28);
-      border-radius: 18px; padding: 18px 20px; margin: 0 0 18px;
-      display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px 24px;
-      align-items: center;
+    .game-grid {
+      display: grid; gap: 18px; align-items: start;
+      grid-template-columns: minmax(0, 1.5fr) minmax(310px, .9fr);
+      grid-template-areas: "scene build" "win build" "log build";
     }
-    .goal h2 {
-      font-family: var(--display); font-size: 1.2rem; margin: 0 0 6px; text-align: left;
+    .scene-card {
+      grid-area: scene;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 20px; padding: 14px 14px 12px;
+      box-shadow: var(--shadow); backdrop-filter: blur(12px);
     }
-    .goal p { margin: 0; color: var(--muted); line-height: 1.45; }
-    .goal p strong { color: var(--text); }
-    .goal-metrics { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
-    .metric {
-      min-width: 92px; padding: 10px 14px; border-radius: 12px;
+    .hud { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .hud-chip {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 6px 12px 6px 7px; border-radius: 12px;
       border: 1px solid var(--line); background: rgba(5,8,15,.55);
-      display: grid; gap: 2px; text-align: center;
+      min-width: 108px;
     }
-    .metric strong { font-family: var(--display); font-size: 1.3rem; color: var(--text); }
-    .metric span {
-      font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+    .hud-chip strong {
+      display: block; font-family: var(--display); font-size: 1.12rem; line-height: 1.05; color: var(--text);
     }
-    .metric.gold strong { color: #ffd77a; }
-    .metric.purse strong { color: var(--ice); }
+    .hud-chip span { display: block; font-size: .64rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+    .hud-chip.wood-chip strong { color: #f4c98a; }
+    .hud-chip.stone-chip strong { color: #cbd5e6; }
+    .hud-chip.progress-chip { margin-left: auto; padding-left: 14px; }
+    .hud-chip.progress-chip strong { color: var(--ice); }
+    .res-ico, .cost-ico {
+      display: inline-block; background-size: contain; background-repeat: no-repeat; background-position: center;
+    }
+    .res-ico { width: 34px; height: 34px; border-radius: 9px; background-color: rgba(255,255,255,.05); border: 1px solid var(--line); }
+    .res-ico.wood, .cost-ico.wood { background-image: var(--img-wood); }
+    .res-ico.stone, .cost-ico.stone { background-image: var(--img-stone); }
+
+    .scene {
+      position: relative; border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.12);
+      background: #121a33;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+      user-select: none; -webkit-user-select: none;
+    }
+    .scene svg { display: block; width: 100%; height: auto; }
+    .scene-hint {
+      margin: 9px 2px 0; color: var(--muted); font-size: .84rem; line-height: 1.4;
+      min-height: 1.3em;
+    }
+    .scene-hint strong { color: var(--text); font-weight: 600; }
+
+    /* Scene layers */
+    .sky { transition: opacity 1.1s ease; }
+    .sky-night { opacity: 0; }
+    .stars { opacity: .5; transition: opacity 1.1s ease; }
+    .stars circle { animation: twinkle 4.5s ease-in-out infinite; }
+    .stars circle:nth-child(3n) { animation-delay: -1.6s; }
+    .stars circle:nth-child(3n+1) { animation-delay: -3s; }
+    .aurora { opacity: .5; transition: opacity 1.1s ease; }
+    .aurora path { animation: aurora-drift 12s ease-in-out infinite alternate; }
+    .moon-glow { opacity: .42; transition: opacity 1.1s ease; }
+
+    .house-plot { opacity: .85; transition: opacity .4s ease; }
+    .built-foundation .house-plot { opacity: 0; }
+    .h-part {
+      opacity: 0; transform: scale(.95); transform-box: fill-box; transform-origin: 50% 100%;
+      transition: opacity .4s ease, transform .4s ease;
+    }
+    .built-foundation .h-foundation,
+    .built-walls .h-walls,
+    .built-door .h-door,
+    .built-roof .h-roof,
+    .built-fire .h-fire { opacity: 1; transform: none; }
+
+    .window-light { opacity: .2; transition: opacity 1s ease; }
+    .window-halo { opacity: 0; transition: opacity 1s ease; }
+    .fire-halo { opacity: .32; transition: opacity 1s ease; }
+    .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.15s ease-in-out infinite alternate; }
+    .flame.f2 { animation-duration: .9s; animation-delay: -.4s; }
+    .flame.f3 { animation-duration: 1.35s; animation-delay: -.7s; }
+    .smoke { opacity: 0; }
+    .built-roof .smoke { opacity: .5; animation: smoke-rise 4.4s ease-out infinite; }
+    .built-roof .smoke.s2 { animation-delay: -1.5s; }
+    .built-roof .smoke.s3 { animation-delay: -3s; }
+    .cart {
+      opacity: 0; transform: translateX(130px);
+      transition: opacity .9s ease, transform 1.3s cubic-bezier(.2,.8,.2,1);
+    }
+    .firefly { opacity: 0; transition: opacity 1.2s ease; }
+    .firefly.f1 { animation: drift 7s ease-in-out infinite alternate; }
+    .firefly.f2 { animation: drift 9s ease-in-out infinite alternate-reverse; }
+    .firefly.f3 { animation: drift 8s ease-in-out infinite alternate; animation-delay: -2s; }
+
+    .scene.is-resting .sky-night { opacity: 1; }
+    .scene.is-resting .stars { opacity: 1; }
+    .scene.is-resting .aurora { opacity: .8; }
+    .scene.is-resting .moon-glow { opacity: .7; }
+    .scene.is-resting .window-light { opacity: .95; }
+    .scene.is-resting .window-halo { opacity: .85; }
+    .scene.is-resting .fire-halo { opacity: .95; }
+    .scene.is-resting .cart { opacity: 1; transform: translateX(0); }
+    .scene.is-resting .firefly { opacity: .9; }
+    .scene.is-resting .spot-label { opacity: 0; }
+
+    .node { cursor: pointer; outline: none; }
+    .tree-body, .rock-body, .stump, .rock-rubble { transition: opacity .25s ease; }
+    .stump, .rock-rubble { opacity: 0; }
+    .is-depleted .tree-body, .is-depleted .rock-body { opacity: 0; }
+    .tree.is-depleted .stump, .rock.is-depleted .rock-rubble { opacity: 1; }
+    .node:hover .tree-body, .node:hover .rock-body,
+    .node:focus-visible .tree-body, .node:focus-visible .rock-body { filter: brightness(1.16); }
+    .node:focus-visible .hit-area { stroke: #9fe3ff; stroke-width: 3; }
+    .tree-shake.is-hit { animation: node-shake .27s ease; transform-box: fill-box; transform-origin: 50% 100%; }
+    .rock-shake.is-hit { animation: node-shake .24s ease; transform-box: fill-box; transform-origin: 50% 100%; }
+
+    .spot-label {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 4px 9px; border-radius: 999px;
+      font-size: .72rem; font-weight: 600; line-height: 1.2; white-space: nowrap;
+      color: var(--text); background: rgba(5,8,15,.78);
+      border: 1px solid rgba(125,211,255,.32);
+      box-shadow: 0 6px 18px rgba(0,0,0,.3);
+      pointer-events: none; transition: opacity .25s ease;
+    }
+    .spot-label[data-node="tree1"] { left: 11%; top: 22%; }
+    .spot-label[data-node="tree2"] { left: 85%; top: 25%; }
+    .spot-label[data-node="rock"] { left: 23%; top: 61%; }
+    .spot-label.is-tired { color: var(--muted); border-color: var(--line); }
+    .float-gain {
+      position: absolute; transform: translate(-50%, -50%);
+      font-weight: 700; font-size: .9rem; color: #ffe1a8; text-shadow: 0 2px 8px rgba(0,0,0,.8);
+      pointer-events: none; animation: float-up .95s ease-out forwards; white-space: nowrap;
+    }
+    .float-gain.stone { color: #dbe6ff; }
+
+    .build-panel {
+      grid-area: build;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 20px; padding: 18px 18px 16px;
+      box-shadow: var(--shadow); backdrop-filter: blur(12px);
+    }
+    .build-panel h2 { font-family: var(--display); font-size: 1.25rem; margin: 0 0 4px; text-align: left; }
+    .stall-note { color: var(--muted); font-size: .85rem; line-height: 1.45; margin: 0 0 14px; }
+    .progress-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .85rem; color: var(--muted); margin-bottom: 7px; }
+    .progress-line strong { color: var(--ice); font-family: var(--display); font-size: 1.05rem; }
+    .progress-bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin-bottom: 14px; }
+    .progress-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #7dd3ff, #7a6cff 60%, #b794ff);
+      transition: width .35s ease;
+    }
+
+    .step-row {
+      display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px;
+      align-items: center; padding: 10px 10px; border-radius: 13px;
+      border: 1px solid var(--line); background: rgba(5,8,15,.34);
+      transition: border-color .2s ease, background .2s ease;
+    }
+    .step-row + .step-row { margin-top: 7px; }
+    .step-row.is-open { border-color: rgba(125,211,255,.38); background: rgba(125,211,255,.06); }
+    .step-row.is-built { border-color: rgba(98,224,168,.32); background: rgba(98,224,168,.06); }
+    .step-mark {
+      width: 28px; height: 28px; border-radius: 999px; display: grid; place-items: center;
+      font-family: var(--display); font-weight: 700; font-size: .85rem;
+      color: var(--muted); border: 1px solid var(--line); background: rgba(255,255,255,.04);
+    }
+    .is-open .step-mark { color: #041018; border-color: transparent; background: linear-gradient(135deg, #8ae0ff, #7a6cff); }
+    .is-built .step-mark { color: #041018; border-color: transparent; background: var(--ok); }
+    .step-name { font-weight: 600; line-height: 1.25; font-size: .95rem; }
+    .step-note { color: var(--muted); font-size: .76rem; line-height: 1.35; margin-top: 2px; }
+    .step-costs { display: flex; flex-wrap: wrap; gap: 5px 7px; margin-top: 6px; }
+    .cost-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: .72rem; font-weight: 600; color: #e8d7bd;
+      padding: 2px 7px 2px 3px; border-radius: 999px;
+      border: 1px solid var(--line); background: rgba(255,255,255,.04);
+    }
+    .cost-chip.stone-chip { color: #d5deee; }
+    .cost-chip.is-short { color: #ffb3ad; border-color: rgba(255,94,91,.4); }
+    .cost-ico { width: 17px; height: 17px; border-radius: 4px; }
+    .step-btn {
+      border: none; cursor: pointer; border-radius: 10px;
+      padding: 8px 11px; font-weight: 700; font-size: .8rem;
+      color: #041018; font-family: var(--font);
+      background: linear-gradient(135deg, #8ae0ff, #4aa3e8 55%, #7a6cff);
+      transition: transform .15s ease, filter .15s ease;
+      white-space: nowrap; min-width: 76px;
+    }
+    .step-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    .step-btn:disabled { opacity: .4; cursor: not-allowed; filter: grayscale(.35); }
+    .step-btn.is-built { background: transparent; color: var(--ok); border: 1px solid rgba(98,224,168,.38); opacity: 1; filter: none; cursor: default; }
+
+    .rest-btn { margin-top: 14px; width: 100%; align-items: center; text-align: center; cursor: pointer; font-family: var(--font); padding: 14px 18px; }
+    .rest-btn:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.35); box-shadow: none; pointer-events: none; }
+    .rest-btn.is-ready { animation: ready-pulse 1.9s ease-in-out infinite; }
 
     .win-box {
-      display: none; margin: 0 0 18px; padding: 18px 20px;
+      grid-area: win;
+      display: none; padding: 18px 20px;
       border: 1px solid rgba(98,224,168,.5); border-radius: 18px;
       background: linear-gradient(135deg, rgba(98,224,168,.16), rgba(125,211,255,.08));
       align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     }
     .win-box.show { display: flex; }
-    .win-box h2 {
-      font-family: var(--display); color: var(--ok); font-size: 1.35rem;
-      margin: 0 0 4px; text-align: left;
-    }
-    .win-box p { margin: 0; color: var(--muted); }
+    .win-box h2 { font-family: var(--display); color: var(--ok); font-size: 1.35rem; margin: 0 0 4px; text-align: left; }
+    .win-box p { margin: 0; color: var(--muted); line-height: 1.45; }
     .win-cta { display: flex; flex-wrap: wrap; gap: 10px; }
 
-    .trade-grid {
-      display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px;
-      align-items: start;
-    }
-    .stall {
-      background: var(--panel); border: 1px solid var(--line);
-      border-radius: 20px; padding: 18px 18px 14px;
-      box-shadow: var(--shadow); backdrop-filter: blur(12px);
-    }
-    .stall h2 {
-      font-family: var(--display); font-size: 1.25rem; margin: 0 0 4px; text-align: left;
-    }
-    .stall-note { color: var(--muted); font-size: .86rem; margin: 0 0 14px; }
-
-    .listing {
-      display: grid; grid-template-columns: 42px 1fr auto; gap: 12px;
-      align-items: center; padding: 11px 12px; border-radius: 14px;
-      border: 1px solid transparent; transition: background .15s ease, border-color .15s ease;
-    }
-    .listing + .listing { margin-top: 6px; }
-    .listing:hover { background: rgba(255,255,255,.035); border-color: var(--line); }
-    .listing.is-card {
-      background: linear-gradient(135deg, rgba(183,148,255,.13), rgba(125,211,255,.06));
-      border-color: rgba(183,148,255,.32);
-    }
-    .glyph {
-      width: 42px; height: 42px; border-radius: 12px;
-      display: grid; place-items: center;
-      font-family: var(--display); font-weight: 700; font-size: .95rem;
-      letter-spacing: .02em; color: #041018;
-      background: linear-gradient(135deg, #8ae0ff, #7a6cff);
-    }
-    .glyph.g-herb { background: linear-gradient(135deg, #8ef0b7, #42b884); }
-    .glyph.g-metal { background: linear-gradient(135deg, #cfd8e6, #8794aa); }
-    .glyph.g-potion { background: linear-gradient(135deg, #ff9ad5, #c463ff); }
-    .glyph.g-gear { background: linear-gradient(135deg, #ffd77a, #e0903a); }
-    .glyph.g-card { background: linear-gradient(135deg, #e9d5ff, #a97bff); }
-    .glyph.g-dart { background: linear-gradient(135deg, #9be8a8, #4f9c67); }
-    .item-name { font-weight: 600; line-height: 1.25; }
-    .item-meta {
-      color: var(--muted); font-size: .8rem; margin-top: 2px;
-      display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center;
-    }
-    .tag {
-      font-size: .68rem; text-transform: uppercase; letter-spacing: .08em;
-      padding: 2px 8px; border-radius: 999px;
-      border: 1px solid var(--line); color: var(--muted);
-    }
-    .tag.card { color: #dcc7ff; border-color: rgba(183,148,255,.45); }
-    .tag.contraband { color: #ffb3ad; border-color: rgba(255,94,91,.4); }
-    .buy-col { display: flex; align-items: center; gap: 10px; }
-    .price { font-weight: 700; white-space: nowrap; }
-    .price small { display: block; font-weight: 400; color: var(--muted); font-size: .72rem; text-align: right; }
-    .buy-btn {
-      border: none; cursor: pointer; border-radius: 10px;
-      padding: 9px 13px; font-weight: 700; font-size: .86rem;
-      color: #041018; font-family: var(--font);
-      background: linear-gradient(135deg, #8ae0ff, #4aa3e8 55%, #7a6cff);
-      transition: transform .15s ease, filter .15s ease;
-      white-space: nowrap;
-    }
-    .buy-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
-    .buy-btn:disabled { opacity: .38; cursor: not-allowed; filter: grayscale(.3); }
-    .buy-btn.ghost {
-      background: rgba(255,255,255,.06); color: var(--text);
-      border: 1px solid var(--line); font-weight: 600;
-    }
-    .buy-btn.ghost:hover:not(:disabled) { border-color: rgba(125,211,255,.5); }
-
-    .sell-row { padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(5,8,15,.35); }
-    .sell-row + .sell-row { margin-top: 8px; }
-    .sell-top { display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: center; }
-    .sell-btns { display: flex; gap: 8px; align-items: center; }
-    .press-wrap { margin-top: 10px; }
-    .press-bar {
-      height: 6px; border-radius: 999px; background: rgba(255,255,255,.08);
-      overflow: hidden;
-    }
-    .press-fill {
-      height: 100%; width: 0%; border-radius: 999px;
-      background: linear-gradient(90deg, #ffd77a, #ff8a6a 55%, #ff5e5b);
-      transition: width .2s linear;
-    }
-    .press-text {
-      display: flex; justify-content: space-between; gap: 10px;
-      margin-top: 5px; font-size: .78rem; color: var(--muted);
-    }
-    .press-text strong { color: #ffc48a; font-weight: 600; }
-    .sell-btns .price small { display: none; }
-    .empty-note { color: var(--muted); font-size: .9rem; margin: 8px 0 2px; }
-
     .log-panel {
-      margin-top: 18px; background: var(--panel); border: 1px solid var(--line);
+      grid-area: log;
+      background: var(--panel); border: 1px solid var(--line);
       border-radius: 20px; padding: 16px 18px; box-shadow: var(--shadow);
     }
     .log-panel h2 { font-family: var(--display); font-size: 1.1rem; margin: 0 0 8px; text-align: left; }
     .log-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
     .log-list li {
-      font-size: .9rem; color: var(--muted);
+      font-size: .88rem; color: var(--muted);
       padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.03);
       border-left: 3px solid var(--line);
     }
     .log-list li.ok { color: var(--text); border-left-color: var(--ok); }
     .log-list li.warn { color: #ffd0a8; border-left-color: #ff8a6a; }
     .log-list li.tip { border-left-color: var(--ice); }
+
     .how {
       margin-top: 18px; color: var(--muted); font-size: .9rem; line-height: 1.5;
       background: var(--panel); border: 1px solid var(--line);
@@ -183,17 +259,34 @@
     .how a { color: var(--ice); text-decoration: none; }
     .how a:hover { text-decoration: underline; }
 
+    @keyframes twinkle { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+    @keyframes aurora-drift { from { transform: translateX(-14px); } to { transform: translateX(16px); } }
+    @keyframes flicker { from { transform: scaleY(.92) scaleX(1.02); opacity: .86; } to { transform: scaleY(1.08) scaleX(.96); opacity: 1; } }
+    @keyframes smoke-rise { 0% { transform: translate(0, 6px) scale(.6); opacity: 0; } 25% { opacity: .55; } 100% { transform: translate(10px, -42px) scale(1.5); opacity: 0; } }
+    @keyframes drift { from { transform: translate(-8px, 4px); } to { transform: translate(10px, -10px); } }
+    @keyframes float-up { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.9); } 18% { opacity: 1; transform: translate(-50%, -70%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -185%) scale(1); } }
+    @keyframes node-shake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-5px) rotate(-1.2deg); } 70% { transform: translateX(5px) rotate(1.2deg); } }
+    @keyframes ready-pulse { 0%, 100% { box-shadow: 0 10px 34px rgba(125,211,255,.22); } 50% { box-shadow: 0 12px 46px rgba(125,211,255,.55); } }
+
     @media (max-width: 900px) {
-      .trade-grid { grid-template-columns: 1fr; }
-      .goal { grid-template-columns: 1fr; }
-      .goal-metrics { justify-content: flex-start; }
+      .game-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas: "scene" "build" "win" "log";
+      }
+      .spot-label { display: none; }
     }
     @media (max-width: 560px) {
-      .listing, .sell-top { grid-template-columns: 36px 1fr; }
-      .buy-col { grid-column: 2; justify-content: flex-start; }
-      .sell-btns { grid-column: 2; }
-      .glyph { width: 36px; height: 36px; border-radius: 10px; font-size: .82rem; }
       .demo-shell { padding: 14px 14px 48px; }
+      .scene-card { padding: 10px 10px 9px; }
+      .hud-chip { min-width: 0; padding: 5px 9px 5px 5px; }
+      .hud-chip.progress-chip { margin-left: 0; padding-left: 11px; }
+      .res-ico { width: 30px; height: 30px; }
+      .step-row { grid-template-columns: 26px minmax(0, 1fr) auto; padding: 9px 8px; gap: 8px; }
+      .step-btn { min-width: 66px; padding: 8px 9px; font-size: .76rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stars circle, .aurora path, .flame, .smoke, .firefly, .rest-btn.is-ready, .float-gain { animation: none; }
+      .cart, .h-part, .sky, .stars, .aurora, .moon-glow, .window-light, .window-halo, .fire-halo, .tree-body, .rock-body, .stump, .rock-rubble { transition-duration: .01s; }
     }
   </style>
 </head>
@@ -220,10 +313,9 @@
   <main class="demo-shell">
     <div class="demo-bar">
       <div>
-        <p class="demo-kicker">Browser demo - no download</p>
-        <h1>Orian Caravan Trader</h1>
-        <p class="demo-sub">You meet the Orian caravan at dusk. Their glass prices are high, and their purse is small.
-          Trade well, buy the Sealclash card, and keep enough coin to leave.</p>
+        <p class="demo-kicker">Playable browser demo - no download</p>
+        <h1>A Corner of Manafall</h1>
+        <p class="demo-sub">Gather wood and stone. Build a cabin of your own. Light the fire and rest until the Orian caravan comes up the dusk road.</p>
       </div>
       <div class="demo-actions">
         <a class="btn ghost" href="index.html">Back to site</a>
@@ -231,59 +323,347 @@
       </div>
     </div>
 
-    <section class="goal" aria-label="Goal and status">
-      <div>
-        <h2>Your goal</h2>
-        <p>Buy the <strong>MISDEALT</strong> Sealclash card for <strong>75 gold</strong> and still hold at least <strong>25 gold</strong>.
-          You start with 35 gold and a bag of goods to sell. Try selling a few at a time and watch the price bar.</p>
-      </div>
-      <div class="goal-metrics">
-        <div class="metric gold"><strong id="goldVal">35</strong><span>Your gold</span></div>
-        <div class="metric purse"><strong id="purseVal">180</strong><span>Trader purse</span></div>
-        <div class="metric"><strong id="bagVal">3/6</strong><span>Bag slots</span></div>
-      </div>
-    </section>
+    <div class="game-grid">
+      <section class="scene-card" aria-label="Your plot on the Orian road">
+        <div class="hud" aria-live="polite">
+          <div class="hud-chip wood-chip">
+            <i class="res-ico wood" aria-hidden="true"></i>
+            <div><strong id="woodVal">0</strong><span>Wood</span></div>
+          </div>
+          <div class="hud-chip stone-chip">
+            <i class="res-ico stone" aria-hidden="true"></i>
+            <div><strong id="stoneVal">0</strong><span>Stone</span></div>
+          </div>
+          <div class="hud-chip progress-chip">
+            <div><strong id="homeVal">0 / 5</strong><span>Home built</span></div>
+          </div>
+        </div>
 
-    <section class="win-box" id="winBox" aria-live="polite">
-      <div>
-        <h2>Demo complete</h2>
-        <p id="winText">You bought the Sealclash card and kept your coin. That is the Orian market loop.</p>
-      </div>
-      <div class="win-cta">
-        <button type="button" class="btn primary" id="playAgain" style="cursor:pointer;font-family:var(--font);"><span>Play again</span></button>
-        <a class="btn ghost" href="index.html#download"><span>Download Manafall</span></a>
-      </div>
-    </section>
+        <div class="scene" id="scene">
+          <svg id="sceneSvg" viewBox="0 0 1000 560" role="img" aria-labelledby="sceneTitle sceneDesc">
+            <title id="sceneTitle">A quiet plot on the Orian road at dusk</title>
+            <desc id="sceneDesc">A small cabin plot sits between two trees with a rock nearby. Click a tree to gather wood, or click the rock to gather stone. Build the cabin step by step, light the fire, then rest as the Orian caravan arrives.</desc>
+            <defs>
+              <linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0b1530" />
+                <stop offset=".42" stop-color="#2b2a5e" />
+                <stop offset=".72" stop-color="#8a4b78" />
+                <stop offset="1" stop-color="#f0a56b" />
+              </linearGradient>
+              <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#030814" />
+                <stop offset=".55" stop-color="#0e193a" />
+                <stop offset="1" stop-color="#2b3566" />
+              </linearGradient>
+              <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#4a4275" />
+                <stop offset="1" stop-color="#1b2342" />
+              </linearGradient>
+              <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#263f45" />
+                <stop offset="1" stop-color="#0d1a20" />
+              </linearGradient>
+              <linearGradient id="woodGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#75513a" />
+                <stop offset=".55" stop-color="#5d3e30" />
+                <stop offset="1" stop-color="#3f2a28" />
+              </linearGradient>
+              <linearGradient id="roofGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#8a5a3e" />
+                <stop offset="1" stop-color="#4a2f2c" />
+              </linearGradient>
+              <linearGradient id="doorGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#3b7f78" />
+                <stop offset="1" stop-color="#214e55" />
+              </linearGradient>
+              <radialGradient id="moonGlow" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#fff4cf" stop-opacity=".8" />
+                <stop offset=".5" stop-color="#ffe4a8" stop-opacity=".22" />
+                <stop offset="1" stop-color="#ffe4a8" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="fireGlow" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#ffd27a" stop-opacity=".85" />
+                <stop offset=".45" stop-color="#ff9a4d" stop-opacity=".3" />
+                <stop offset="1" stop-color="#ff8a3d" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#ff7a3d" />
+                <stop offset=".55" stop-color="#ffb347" />
+                <stop offset="1" stop-color="#fff0a8" />
+              </linearGradient>
+            </defs>
 
-    <div class="trade-grid">
-      <section class="stall" aria-label="Orian trader stock">
-        <h2>Orian stock</h2>
-        <p class="stall-note">Buy prices are fixed. Stock is limited for this visit.</p>
-        <div id="stockList"></div>
+            <!-- Sky -->
+            <rect x="0" y="0" width="1000" height="560" fill="url(#skyDusk)" />
+            <rect class="sky sky-night" x="0" y="0" width="1000" height="560" fill="url(#skyNight)" />
+
+            <!-- Stars -->
+            <g class="stars" fill="#f6f1df">
+              <circle cx="54" cy="62" r="1.8" /><circle cx="118" cy="118" r="1.3" /><circle cx="176" cy="44" r="1.6" />
+              <circle cx="242" cy="92" r="1.2" /><circle cx="298" cy="36" r="2" /><circle cx="352" cy="126" r="1.4" />
+              <circle cx="408" cy="58" r="1.6" /><circle cx="474" cy="104" r="1.2" /><circle cx="530" cy="42" r="1.8" />
+              <circle cx="594" cy="86" r="1.3" /><circle cx="648" cy="30" r="1.5" /><circle cx="702" cy="118" r="1.7" />
+              <circle cx="760" cy="52" r="1.3" /><circle cx="884" cy="44" r="1.6" /><circle cx="936" cy="106" r="1.4" />
+              <circle cx="978" cy="58" r="1.9" /><circle cx="132" cy="188" r="1.2" /><circle cx="324" cy="178" r="1.5" />
+              <circle cx="612" cy="164" r="1.2" /><circle cx="738" cy="192" r="1.4" /><circle cx="862" cy="158" r="1.2" />
+              <circle cx="26" cy="148" r="1.4" /><circle cx="456" cy="152" r="1.2" /><circle cx="566" cy="128" r="1.5" />
+            </g>
+
+            <!-- Aurora ribbons -->
+            <g class="aurora" fill="none" stroke-linecap="round">
+              <path d="M-60 168 C 150 70, 300 196, 500 112 S 830 72, 1060 162" stroke="#6fe0c0" stroke-width="20" opacity=".34" />
+              <path d="M-60 196 C 190 110, 360 218, 560 140 S 860 108, 1060 188" stroke="#7fb8ff" stroke-width="15" opacity=".3" />
+              <path d="M-60 140 C 170 62, 330 160, 520 88 S 840 50, 1060 128" stroke="#c29bff" stroke-width="12" opacity=".26" />
+            </g>
+
+            <!-- Moon -->
+            <g>
+              <circle class="moon-glow" cx="836" cy="92" r="92" fill="url(#moonGlow)" />
+              <circle cx="836" cy="92" r="36" fill="#f5e9c8" />
+              <circle cx="824" cy="82" r="7" fill="#e4d2a8" opacity=".55" />
+              <circle cx="850" cy="102" r="5" fill="#e4d2a8" opacity=".45" />
+              <circle cx="840" cy="74" r="3.5" fill="#e4d2a8" opacity=".4" />
+            </g>
+
+            <!-- Far mountains and hills -->
+            <path d="M0 386 L86 314 L166 352 L268 266 L356 344 L452 302 L556 356 L648 290 L760 340 L862 284 L1000 346 L1000 448 L0 448 Z" fill="url(#hillFar)" opacity=".86" />
+            <path d="M0 410 Q140 362 280 392 T560 378 T840 390 T1000 372 L1000 476 L0 476 Z" fill="#1b2a45" />
+            <path d="M0 434 Q250 408 500 422 T1000 416 L1000 560 L0 560 Z" fill="url(#groundGrad)" />
+            <path d="M1000 442 C880 448 790 432 690 436 C620 440 585 468 520 480 L505 498 C575 494 640 464 700 460 C800 454 885 470 1000 470 Z" fill="#6b5660" opacity=".42" />
+            <path d="M0 512 Q220 486 470 506 T1000 496 L1000 560 L0 560 Z" fill="#0b151b" opacity=".62" />
+
+            <!-- Caravan cart (arrives at rest) -->
+            <g class="cart" aria-hidden="true">
+              <ellipse cx="774" cy="445" rx="98" ry="15" fill="#05090f" opacity=".5" />
+              <image id="cartImg" x="636" y="278" width="282" height="188" preserveAspectRatio="xMidYMid meet" />
+            </g>
+
+            <!-- Cabin -->
+            <g class="house">
+              <g class="house-plot" aria-hidden="true">
+                <rect x="318" y="452" width="224" height="22" rx="8" fill="none" stroke="#9fe3ff" stroke-width="2" stroke-dasharray="7 7" opacity=".6" />
+                <line x1="318" y1="442" x2="318" y2="474" stroke="#9fe3ff" stroke-width="2" opacity=".60" />
+                <line x1="542" y1="442" x2="542" y2="474" stroke="#9fe3ff" stroke-width="2" opacity=".60" />
+                <line x1="410" y1="442" x2="410" y2="474" stroke="#9fe3ff" stroke-width="2" opacity=".38" />
+                <line x1="500" y1="442" x2="500" y2="474" stroke="#9fe3ff" stroke-width="2" opacity=".38" />
+                <path d="M300 458 l0 -26 l20 5 l0 14 z" fill="#9fe3ff" opacity=".55" />
+              </g>
+
+              <g class="h-part h-foundation">
+                <rect x="316" y="450" width="228" height="20" rx="4" fill="#6f4d35" stroke="#2a1c24" stroke-width="2.5" />
+                <path d="M342 450v20 M368 450v20 M394 450v20 M420 450v20 M446 450v20 M472 450v20 M498 450v20 M524 450v20" stroke="#3a2630" stroke-width="2" opacity=".45" />
+                <rect x="324" y="470" width="22" height="12" rx="2" fill="#3c2a27" stroke="#1d141b" stroke-width="2" />
+                <rect x="514" y="470" width="22" height="12" rx="2" fill="#3c2a27" stroke="#1d141b" stroke-width="2" />
+                <rect x="404" y="470" width="16" height="10" fill="#3c2a27" />
+                <rect x="440" y="470" width="16" height="10" fill="#3c2a27" />
+              </g>
+
+              <circle class="window-halo" cx="469" cy="406" r="98" fill="url(#fireGlow)" aria-hidden="true" />
+
+              <g class="h-part h-walls">
+                <rect x="330" y="364" width="200" height="88" rx="3" fill="url(#woodGrad)" stroke="#241820" stroke-width="2.5" />
+                <path d="M330 380h200 M330 396h200 M330 412h200 M330 428h200 M330 442h200" stroke="#241820" stroke-width="2.6" opacity=".34" />
+                <rect x="326" y="356" width="208" height="11" rx="3" fill="#6f4d35" stroke="#241820" stroke-width="2.2" />
+                <rect x="330" y="364" width="12" height="88" fill="#4a3128" opacity=".85" />
+                <rect x="518" y="364" width="12" height="88" fill="#3a2724" opacity=".85" />
+                <rect x="448" y="388" width="42" height="36" rx="2" fill="#13213a" stroke="#2c1d23" stroke-width="3" />
+                <rect class="window-light" x="450" y="390" width="38" height="32" rx="1" fill="#ffd27a" />
+                <path d="M469 390v32 M450 406h38" stroke="#2c1d23" stroke-width="2.4" fill="none" />
+              </g>
+
+              <g class="h-part h-door">
+                <rect x="360" y="386" width="66" height="10" rx="2" fill="#6f4d35" stroke="#241820" stroke-width="2" />
+                <rect x="365" y="394" width="9" height="60" fill="#7a573d" stroke="#241820" stroke-width="2" />
+                <rect x="412" y="394" width="9" height="60" fill="#7a573d" stroke="#241820" stroke-width="2" />
+                <rect x="373" y="398" width="40" height="56" rx="3" fill="url(#doorGrad)" stroke="#1b2b33" stroke-width="2.2" />
+                <path d="M383 398v56 M393 398v56 M403 398v56" stroke="#16343a" stroke-width="1.8" opacity=".7" />
+                <circle cx="406" cy="427" r="3" fill="#ffd77a" stroke="#6b4a1f" stroke-width="1.2" />
+                <path d="M374 412h38" stroke="#1b2b33" stroke-width="2" opacity=".55" />
+              </g>
+
+              <g class="h-part h-roof">
+                <rect x="474" y="300" width="24" height="56" fill="#6c5658" stroke="#241820" stroke-width="2.2" />
+                <rect x="469" y="296" width="34" height="9" rx="2" fill="#806a68" stroke="#241820" stroke-width="2" />
+                <g class="smoke" fill="#cdd6e6">
+                  <circle class="smoke s1" cx="486" cy="286" r="7" />
+                  <circle class="smoke s2" cx="486" cy="286" r="7" />
+                  <circle class="smoke s3" cx="486" cy="286" r="7" />
+                </g>
+                <path d="M306 368 L430 280 L554 368 Z" fill="url(#roofGrad)" stroke="#1d141b" stroke-width="3" stroke-linejoin="round" />
+                <path d="M342 348 L518 348 M362 334 L498 334 M383 320 L477 320 M402 306 L458 306" stroke="#2a1b26" stroke-width="2.2" opacity=".48" />
+                <path d="M312 365 L430 282 L548 365" fill="none" stroke="#b07a52" stroke-width="2.2" opacity=".38" />
+                <circle cx="430" cy="279" r="5" fill="#b07a52" stroke="#1d141b" stroke-width="2" />
+              </g>
+            </g>
+
+            <!-- Campfire -->
+            <g class="h-part h-fire" aria-hidden="true">
+              <ellipse class="fire-halo" cx="608" cy="452" rx="150" ry="66" fill="url(#fireGlow)" />
+              <ellipse cx="608" cy="476" rx="42" ry="12" fill="#0a1116" opacity=".65" />
+              <g fill="#79859a" stroke="#2c3442" stroke-width="2">
+                <ellipse cx="574" cy="472" rx="9" ry="6" />
+                <ellipse cx="588" cy="480" rx="9" ry="6" />
+                <ellipse cx="604" cy="483" rx="9" ry="5.5" />
+                <ellipse cx="620" cy="481" rx="9" ry="6" />
+                <ellipse cx="634" cy="474" rx="9" ry="6" />
+                <ellipse cx="624" cy="466" rx="8" ry="5" fill="#687388" />
+                <ellipse cx="592" cy="466" rx="8" ry="5" fill="#687388" />
+              </g>
+              <path d="M582 468 L628 474 M628 466 L585 476" stroke="#3c2a24" stroke-width="7" stroke-linecap="round" />
+              <g>
+                <path class="flame" d="M594 466 C580 452 592 438 601 420 C608 438 620 448 612 466 Z" fill="url(#flameGrad)" />
+                <path class="flame f2" d="M604 466 C596 456 604 446 610 432 C616 446 624 456 618 466 Z" fill="#ffe08a" opacity=".92" />
+                <path class="flame f3" d="M586 466 C580 460 584 452 590 444 C594 452 598 460 594 466 Z" fill="#ff9a4d" opacity=".85" />
+              </g>
+            </g>
+
+            <!-- Tree left (clickable) -->
+            <g class="node tree" data-node="tree1" transform="translate(112 0)" tabindex="0" role="button" aria-label="Chop tree for wood">
+              <title>Chop tree for wood</title>
+              <g class="tree-shake">
+                <g class="tree-body">
+                  <ellipse cx="0" cy="470" rx="52" ry="11" fill="#081116" opacity=".5" />
+                  <path d="M-14 470 C-10 424 -11 376 -7 336 L8 336 C10 380 11 426 16 470 Z" fill="#4d352b" stroke="#1d141b" stroke-width="2.5" />
+                  <path d="M0 438 C10 418 18 400 26 384" stroke="#4d352b" stroke-width="9" fill="none" stroke-linecap="round" />
+                  <path d="M-3 360 C-14 336 -20 318 -26 300" stroke="#4d352b" stroke-width="7" fill="none" stroke-linecap="round" />
+                  <circle cx="-38" cy="298" r="44" fill="#163c3c" />
+                  <circle cx="34" cy="286" r="50" fill="#1c4a44" />
+                  <circle cx="0" cy="246" r="56" fill="#225848" />
+                  <circle cx="-46" cy="262" r="36" fill="#286552" />
+                  <circle cx="50" cy="320" r="34" fill="#19433f" />
+                  <circle cx="-10" cy="322" r="42" fill="#1f5148" />
+                  <ellipse cx="-20" cy="232" rx="22" ry="12" fill="#78c9a8" opacity=".22" />
+                  <ellipse cx="22" cy="268" rx="18" ry="9" fill="#78c9a8" opacity=".16" />
+                </g>
+                <g class="stump">
+                  <ellipse cx="0" cy="470" rx="42" ry="10" fill="#081116" opacity=".45" />
+                  <path d="M-18 470 L-16 442 Q0 434 16 442 L18 470 Z" fill="#5b3d2e" stroke="#1d141b" stroke-width="2" />
+                  <ellipse cx="0" cy="442" rx="16" ry="6" fill="#b98a5b" stroke="#3a2630" stroke-width="2" />
+                  <ellipse cx="0" cy="442" rx="7" ry="2.5" fill="none" stroke="#7a5334" stroke-width="1.6" />
+                  <path d="M0 440 q8 -15 17 -17 q-2 13 -11 19" fill="#4f9c67" stroke="#1d3a2b" stroke-width="1.4" />
+                </g>
+              </g>
+              <circle class="hit-area" cx="0" cy="340" r="98" fill="#fff" fill-opacity=".001" />
+            </g>
+
+            <!-- Tree right (clickable) -->
+            <g class="node tree" data-node="tree2" transform="translate(888 76) scale(.86)" tabindex="0" role="button" aria-label="Chop tree for wood">
+              <title>Chop tree for wood</title>
+              <g class="tree-shake">
+                <g class="tree-body">
+                  <ellipse cx="0" cy="470" rx="52" ry="11" fill="#081116" opacity=".5" />
+                  <path d="M-14 470 C-10 424 -11 376 -7 336 L8 336 C10 380 11 426 16 470 Z" fill="#4d352b" stroke="#1d141b" stroke-width="2.5" />
+                  <path d="M0 438 C-10 418 -18 400 -26 384" stroke="#4d352b" stroke-width="9" fill="none" stroke-linecap="round" />
+                  <circle cx="-36" cy="300" r="44" fill="#163c3c" />
+                  <circle cx="36" cy="288" r="48" fill="#1c4a44" />
+                  <circle cx="0" cy="246" r="56" fill="#225848" />
+                  <circle cx="-48" cy="268" r="34" fill="#286552" />
+                  <circle cx="50" cy="320" r="34" fill="#19433f" />
+                  <circle cx="6" cy="324" r="40" fill="#1f5148" />
+                  <ellipse cx="-18" cy="232" rx="22" ry="12" fill="#78c9a8" opacity=".22" />
+                </g>
+                <g class="stump">
+                  <ellipse cx="0" cy="470" rx="42" ry="10" fill="#081116" opacity=".45" />
+                  <path d="M-18 470 L-16 442 Q0 434 16 442 L18 470 Z" fill="#5b3d2e" stroke="#1d141b" stroke-width="2" />
+                  <ellipse cx="0" cy="442" rx="16" ry="6" fill="#b98a5b" stroke="#3a2630" stroke-width="2" />
+                  <ellipse cx="0" cy="442" rx="7" ry="2.5" fill="none" stroke="#7a5334" stroke-width="1.6" />
+                  <path d="M0 440 q8 -15 17 -17 q-2 13 -11 19" fill="#4f9c67" stroke="#1d3a2b" stroke-width="1.4" />
+                </g>
+              </g>
+              <circle class="hit-area" cx="0" cy="340" r="98" fill="#fff" fill-opacity=".001" />
+            </g>
+
+            <!-- Rock (clickable) -->
+            <g class="node rock" data-node="rock" transform="translate(228 0)" tabindex="0" role="button" aria-label="Mine rock for stone">
+              <title>Mine rock for stone</title>
+              <g class="rock-shake">
+                <g class="rock-body">
+                  <ellipse cx="0" cy="489" rx="58" ry="13" fill="#081116" opacity=".5" />
+                  <path d="M-52 488 L-43 446 L-16 424 L24 419 L52 446 L58 488 Z" fill="#586478" stroke="#222a37" stroke-width="2.5" stroke-linejoin="round" />
+                  <path d="M-43 446 L-10 440 L-16 424 Z" fill="#7b8aa1" opacity=".75" />
+                  <path d="M-10 440 L24 419 L30 452 L-2 462 Z" fill="#6d7b91" opacity=".75" />
+                  <path d="M-10 440 L-2 462 L-33 474 L-43 452 Z" fill="#485366" />
+                  <path d="M30 452 L52 446 L58 488 L22 488 Z" fill="#3f4a5c" />
+                  <path d="M-2 462 L30 452 L22 488 L-12 486 Z" fill="#59667b" />
+                  <path d="M-34 452 l10 10 l-6 12 M10 436 l8 10 l-4 10 M34 462 l-6 12" stroke="#242d3b" stroke-width="2" fill="none" opacity=".65" />
+                  <ellipse cx="-30" cy="486" rx="16" ry="4" fill="#4f9c67" opacity=".55" />
+                </g>
+                <g class="rock-rubble">
+                  <ellipse cx="0" cy="489" rx="42" ry="10" fill="#081116" opacity=".42" />
+                  <ellipse cx="-18" cy="483" rx="15" ry="8" fill="#596477" stroke="#222a37" stroke-width="2" />
+                  <ellipse cx="8" cy="487" rx="12" ry="7" fill="#485365" stroke="#222a37" stroke-width="2" />
+                  <ellipse cx="27" cy="481" rx="10" ry="6" fill="#6b778c" stroke="#222a37" stroke-width="2" />
+                </g>
+              </g>
+              <circle class="hit-area" cx="0" cy="455" r="74" fill="#fff" fill-opacity=".001" />
+            </g>
+
+            <!-- Fireflies at night -->
+            <g aria-hidden="true">
+              <circle class="firefly f1" cx="168" cy="420" r="3" fill="#ffe08a" />
+              <circle class="firefly f2" cx="316" cy="506" r="2.6" fill="#ffe08a" />
+              <circle class="firefly f3" cx="568" cy="398" r="3" fill="#ffe08a" />
+              <circle class="firefly f1" cx="706" cy="504" r="2.6" fill="#ffe08a" />
+              <circle class="firefly f2" cx="846" cy="430" r="3" fill="#ffe08a" />
+              <circle class="firefly f3" cx="472" cy="520" r="2.6" fill="#ffe08a" />
+            </g>
+
+            <!-- Foreground grass -->
+            <g stroke="#0a1519" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8">
+              <path d="M24 548 q4 -16 10 -20 M36 550 q2 -12 8 -16 M60 552 q3 -14 9 -18" />
+              <path d="M300 548 q4 -14 9 -18 M314 552 q2 -12 7 -15" />
+              <path d="M668 548 q4 -14 9 -18 M684 552 q2 -12 7 -15 M698 550 q3 -12 8 -16" />
+              <path d="M944 550 q4 -16 10 -20 M958 552 q2 -12 7 -16" />
+            </g>
+          </svg>
+
+          <div class="spot-label" data-node="tree1">Chop tree +15 wood</div>
+          <div class="spot-label" data-node="tree2">Chop tree +15 wood</div>
+          <div class="spot-label" data-node="rock">Mine rock +6 stone</div>
+        </div>
+        <p class="scene-hint" id="sceneHint">Tap a tree for wood. Tap the rock for stone. Then build your home step by step.</p>
       </section>
 
-      <section class="stall" aria-label="Your bag">
-        <h2>Your bag</h2>
-        <p class="stall-note">The trader pays less for each unit you sell in a rush. The price recovers over time.</p>
-        <div id="bagList"></div>
+      <aside class="build-panel" aria-label="Build your home">
+        <h2>Build your home</h2>
+        <p class="stall-note">Build in order, from the ground up. Piece costs are from the game's wood building list.</p>
+        <div class="progress-line"><span>Home progress</span><strong id="progressNum">0 / 5</strong></div>
+        <div class="progress-bar" role="progressbar" aria-label="Home progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progressBar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div id="stepsList"></div>
+        <button type="button" class="btn primary rest-btn" id="restBtn" disabled>
+          <span>Rest by the fire</span>
+          <small id="restNote">Build all five steps first</small>
+        </button>
+      </aside>
+
+      <section class="win-box" id="winBox" aria-live="polite">
+        <div>
+          <h2>Home at last</h2>
+          <p id="winText">Your cabin stands, the fire is lit, and the Orian caravan has come up the dusk road.</p>
+        </div>
+        <div class="win-cta">
+          <button type="button" class="btn primary" id="playAgain" style="cursor:pointer;font-family:var(--font);"><span>Play again</span></button>
+          <a class="btn ghost" href="index.html#download"><span>Download Manafall</span></a>
+        </div>
+      </section>
+
+      <section class="log-panel" aria-label="Trail log">
+        <h2>Trail log</h2>
+        <ul class="log-list" id="logList" aria-live="polite"></ul>
       </section>
     </div>
-
-    <section class="log-panel" aria-label="Trade log">
-      <h2>Trade log</h2>
-      <ul class="log-list" id="logList" aria-live="polite"></ul>
-    </section>
 
     <section class="how">
       <h2>What this demo shows</h2>
       <ul>
-        <li><strong>Sealclash cards are limited to one per trade.</strong> The card button asks for three, and the trader still sells one and charges for one.</li>
-        <li><strong>Sell pressure.</strong> Every unit you sell adds pressure to that item. The sell price drops as pressure rises (down to 32% at full pressure).</li>
-        <li><strong>Pressure recovers.</strong> Pressure falls by itself over time, so wait a moment and the sell price climbs back to normal.</li>
-        <li><strong>Small caravan purse.</strong> The trader can only pay what is in the purse. Buying from the trader refills it.</li>
-        <li><strong>Bag slots.</strong> You have five slots. A new item type needs a free slot. Sell something first if the bag is full.</li>
+        <li><strong>Gather first.</strong> Click a tree for wood or the rock for stone. Each tree gives 30 wood in two chops. The rock gives 12 stone in two hits. Nodes regrow after a few seconds.</li>
+        <li><strong>Build from the ground up.</strong> The cabin uses the game's wood building costs: foundation 50, two walls 60, door frame and door 60, ceiling frame and ceiling 60. The campfire ring is a demo extra and costs 12 stone.</li>
+        <li><strong>Rest and finish.</strong> When the roof is on and the fire is lit, rest. Night falls, your windows glow, and the Orian caravan arrives. That is the end of this short slice.</li>
+        <li><strong>A small slice of a bigger game.</strong> This demo gives larger wood bundles than the full game so you can finish in a few minutes. The full game also has crafting, magic, combat, trading, and a shared world.</li>
       </ul>
-      <p style="margin:12px 0 0;">The same rules run in the full game. <a href="index.html#download">Get the Windows build</a> to explore the whole world.</p>
+      <p style="margin:12px 0 0;">The same building pieces and gathering loop run in the full game. <a href="index.html#download">Get the Windows build</a> to explore the whole world.</p>
     </section>
   </main>
 
@@ -292,81 +672,91 @@
     (function () {
       'use strict';
 
-      var UNITS_FOR_MAX = 48;
-      var MIN_SELL_MULT = 0.32;
-      var DECAY_PER_SECOND = 1.75;
-      var BUYBACK = 0.48;
-      var MAX_SLOTS = 5;
-      var START_GOLD = 35;
-      var START_PURSE = 180;
-      var GOAL_GOLD = 25;
-      var GOAL_CARD = 'card';
+      var ASSETS = { wood: 'data:image/webp;base64,UklGRsQOAABXRUJQVlA4WAoAAAAQAAAAbwAAbwAAQUxQSI0EAAAB8Ebbtmnbtq3lUkodXrZt27Zt27b+2bZt27Zt2157j9FLrTVvDLTeWh0/VwgRMQH4p0vR0UUDhhST0UCBjmkBgRgAkeIZ5jj5jYFToQqMufCEEC2cYfafSd4bOtC53vv85VaBaMlMxvuYAzHPCMz9ApnJKyYBpFwGfZBO8oJz7+9nTMyRP78wi2ipDNPcSOeQif8fyU96TYuknVjmdyb+f/SYOXh2bokSiwLL/kRnhTnx/qlFSmPAdGc4E6uN3AqhLBow5f1/kZkVp7gUrCQSgKXfImNm1ZEXlEQMmOlq0jPbGLkTrBBiwDhH/sKc2FbPlyMUQQzo2PojMrLNzpthBRADevZ8k/TM9l2MYE1TA8Jmb5Ixsf2eLjQBzFQaYwp0rv0SGRPr2OJ2GHtB/H/QJmgAMPel75Exsab3dB/xCZ+5bv0pBBCtnQJY6Z4BMiXWMw3suerrZCb514uHLoaaawDmPPQFkjGxpon3HEd6YoyJJB+cWbQ+ooDuMEDmmFnjTCYOmpM774XVRoBp932d9MSaRw7X48laG0HvlX+TObPRzqMRaiKh62oyJjY85z/nU61HwJnsz2y+83ZYLRRbJM8sYWxtDKuBoOdHJhbReavVIWAnRhaylbdEaJ/iyVyKSJ8T2j7Iu0xlcH63IhR1eLsUfGImGNqvmOQP5hKk/uMAQGW0SHxj9wNPWKAPkHYJOj9mKsDg8atLOkTaBOD1QmR3J3mVWruCXUQvwv/n5Fwc2h7pxJqMxSBT+ngskXYYsMizOReEzlNh1aliwjMiM0ua8iddUpUYsPEnzIllTVwOVo0A8z1AOksbeXVFgnEvaTElFjfx805IBWLdzzFHFjjzm7EqMVzIgcwSJ37fV4XhADrLHHkCDCNWmSLlXKYc/zUudGQBB9NZ5DzAM2AYsUjf+0xFSpl396iMzLAkE0uc6IcAgpEHHJq9RJFfLg0VVGi4iyVq8ZNpEFClQD9gKk6O/HFZdKBalQcYS5PIiyaHoeKA0+iFifx7N0BR3Z65MM5354IpKjfMy5w8plwK54MTIqCdirM4aCqD88pOGNoqwJxLHXDjO2ROzcvO8wBFLTvnPJ70pqXME6CC9qsFA7DBy8yRTKkxif0HwAQ1FTWE00iPbGzkj0vCUGcDln2M/PBt5kZEfjsHOlBvMchh+3dtk70JkT/Nj4DaGwBswH53j7lekZ/Nh4AGSuiQKfo5qKcaRf4wPQIaKlh8n112Oe+BFhlzXSJ/WgoBjRUMOsfhH5FxODlX5/x+fgQ02EIIQYHxT/2TcajE6p2vzYSA5msApr2PngZx/rTG44yVOO8ZH4YiSkA4g0wknW/Mhv2yV+E8S2AopQo2/YyenY+NB5uaMY7MeTJUUU4xTPwuyau6YCqXkMnz8JwnwwRFDZj00q8OBxQi2OoFknE4zpNhgsIq0AcRABDoSqf/wJyGcJ4MExRXFIbBDcDkp5I+SItnwAQlFgwtFoAF72dKZIvXwATll4CJL2zRB/hIhwpGRQOWfot8ejwoRkkJ6D3pyG4oRk8FAMFoKiEI/tEVAFZQOCAQCgAA8CcAnQEqcABwAD5VJI5Eo6IhFtpNtDgFRLIHWAUAAZNBgYWfd/NosbZ0DzW8vQvttvMd5t/ov/0Pon9Q36AHSc/up7AH7G5op/Fvwv8FP754L+I73RIPJs8TO+fgBexd4CzLxP6Wv5J7AH8n/rn/Y9WDPC9Q+wL/MP6l/wv7/2vPRQ/WJtz/O91ODZm48smOpzz7qBxAi+crxxm2697NQxNkrp8+0p4rPaPKQIVN+IW0ZL2FY+qHjpuKImH9ueit2rAOpeIds///I+i0KCoM3SPdoNPqHSt3fKtPsdJxF/hpeXtlJ1bYfQcMeH98qlewDy1cEDgFREef6W1OtOhIxpUXX948Kswq3AV3fhTY9nc4iOL3L9W158j3pGH24AD6p8P0GlisN532Vrc31vC4VvmQ7637rOh78d2u2riu/BTfCPoMN9xboAD+8BOAxP5KE1xrs91pPm4LVHwla/uanA6Y76E/h7w3cPWRaxLAjJQJ/tOGgEO32SjRHOz5WHnVh/lgnZP+esTRqsAoxD5PmCu0fgk980P88qG8hF57O20yOsx7nPrcSSvDCdeucGCv9MOH9mFZtUtPXpRiBMwtkav4riciOzEGdyXLl34EmUkYvFgwbHca9eh6cRCx3V8wrNDPahr8jNDZIxETf8xO6ulfTaJCv/vIxzk56NSuSkq9jlkO8cxDePzHJzgJHKq07HDsjBmlbx3DrcN13/bl+7jMW/v8f6qAkC2mGGy8PEfzQt7KYzm02SF8QLHzCNupszxevI6kIjifyoq6e8/WmU/6GoPdkM2r9pZmA093eNMbaTc2IWafiT/7nSBdeeTR5/5NPH38Q3E8kDgMJbAoPnPMM6xruA8uPqf2VteDUNhdlju2iHarZ/6ctUa/awVQxAaxVsqTnR2ZHH5X8f+ullvSL9r5wC/Il4VXye9UNKEj9X9C3e0a99vRbhou5m8u/JHtGhHD+Nk4zJDbHaeujJuDcRCK7TTzgG7weYDx5/7kg/8t++uGYfd0pzoYcmlWH2L3L4JGyZSYWRr4+7/9HYatNzluGg0GkZQdt3eHEnyH3uQg2wd5w0rqH26qTn/+X67dSxZyCsCLVCBFjlrkavzKYze28Sq8/aPAiB2kuao7WaTGwoIRmuOcKGzchnJS4SFOgdmydexc3TMwKAi/d032MoyVF9NZjPS9bS5tx4qznYTTJXuvtbrQJ+R2py9aAyOwIh4s5TQddHTVF93OgaBW/+bK/M1XzQA7Bz3d/FiIiOLOzlHW0Eu7TPOP4mWAV3J53FxySvXDy0/FOsHHIxn+NdPrZqLJUj0CKSJDOp4S5gjzJyLTeNyI2e++wMU0DQNhFIg1dTPJleQ3W5UNsZESQJY/6FK2ly310AeBnSu7ikNc8s6rAii/xIxHw32Lk4OZQd0nQXdK5THx59rsGyqMoYt78tcS1nppk2CIfN/Q6Ni23u9cjeNlODflno+1Az9XSz13fIzL6Zd+c1+HE1LElcxXbK+iVkhjBWg6as8KIU3x0fykHKlGKkix+bYMz6QS09OuxNRiHi2pNiSu3WmLqGIV6g0CfQK9OsJRScxxBF/n1VtC9vXWqnImRg+Y3liITLo1gtOgzkM4ZjZ3V9YuuPeh/zcBdAS7MHE2H3Va/BDh0wSqzjh0N2Jdbrh/zfL+F/BPt0XNoy1duR360zadOK3tIE99w2XyXFF2Nn+rpbwtTsC+C3qT72oTKLXACY7ILgOsqjgPT5OwJXMYmhSH6X3G8kolyi7xhnR61xRLW6HTzR0LgaRFyiZNc/ptfp7IFdOnCxHxmKEemRzQEQ9Cp/J32nOIhpqNDf3iDoeMBc/UINYLpW+wvWGxo7l3xo4wkw2GnX8u2tRIUJ0UmFsfautS8q6reSxSG0akIva+4MUzvazyEYUljXa363Nh/aCFdlKtuV3iNJTuvGqYKp11+XfDouokKiVBL+5pzfqRi3GdZGZWPtxFuTpRXmm1vTnYYIfygyQp3b1kA8WvZ/JUDZ0ctY6lV01pMdfEQrqDM+zVmYPcLELHtKEEsrMYDUo2hkBT9aFRHK9K8mXFWXOKPDQpn13v/ccLxJUYkkXZFWZjS+O4e0gPHwK0L1XT/20lZ7PzqvR0Q3VwMniB/ZB5aoPgCGTmSJhDB7svDtFJ7ZdkVKv3jgHcJngc0OpTcW17x0ypOZs1EEw4ulhef5YzDlCVK2U6P0JpMjBF3NZXVefQNHtGpD0Ect0ORUMqPzRbKBJRb3jNNEGpQ1v8BlLdakrH7f/hJ22RJK4F7g/cZB1bY6WqubDlTxvVW7cDFiYSjQh35YGCa937jWjXxbkz83/kKiD4jMNDSp/cvvl5Tf7CB1DXK9dw1HHzsxIxua/z+JllVlHNkUOZfz9s87B4KpoS7sV7/hR+4IDS7sylcHa/O+nqzmuzl33E3J5QAp6tYXf18oqeaIUxCuj7k7IqYNSHg35mE6zIMTvkpEEXnyl4UL6amK7V96P29JzJ861X4+ZdybPAwDMGzO4GcI85WrNhboNgd4uEr6f4x6L855ZqjdD0SK9Iq+B1L7+3666GIhLuty1XqLE4Bk6Y5LPFDeYTFz+a78GvO0C+531dznEAFTl0ivrMNhs1BHC1drEB7HyIY6vuJ3z0RycNIsjfgHtENrZ1aVjETQrQ/b147LeSxQsqAoeagfTwIt35TQhQiI+u0nTJeoPITt0V5/eQ45rts+bs0MK5ihk61kS4A7FEn8XFSKUVD32CjVVLOWKqLdnbmHnRSLSOEdkKDtZkCOYsTGDNm2u101Yh9t+An9wcWReOQtEltwoRFRKAEk5FWp1Y6U5nck8v3RPMtjuV2BauyEu2rIRrvflwx091Yz2uM8hScLDNW8KlKc3IvvoDI7SmB2aLdPsaRN7hrGqf4vytWkSA0fxiZaBINWf2wNHTm3EttaxP6MGvRdrvV4EJL8V9fjVX7pIc/Rb9yDStc3c8nwG1BJeLBorM8fvzFHJ5uXtCWU3yZOlnjcC4Zi0MOnvhNFwpcHqFr6SgF8DpH3DfLrpSW73Pdyvgexuco/QVemeo7HwvwXBO98dPakx1FyvvLGrTep5zwQaTLjR6u/hegK5dC+H4RmssLgkN0S5+P+LvzqKcxQT176i0jz+K+IM6MUqBqxCw0Z1jylYaT/vuQpSqqB0IYf6bYJdqF803Bw+P+uvb/q3mQG0JYgUdS0AtRnXFy5y0EEs7NUCtTekPJNsn45tz+NItBbOpZutoHOvvzgOMYS+dPLbZCfG1i5Xzg8uJ2sRIbXdyDQewmWIi6FyC3uxMk7Uyly7Gj9Ufo+RPXCfdBKS6KLZ/vlWFzt27BGIBM/FpmdXhH1B+0dh9HsIOPP4/82//5H/cn/+eEjjxnSF4PJ9nEqTgcoFuCwA/BUAAD3rn+BfvJ//yMJD9opkQlTFCgAAAAAA=', stone: 'data:image/webp;base64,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', cart: 'data:image/webp;base64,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' };
+      var rootStyle = document.documentElement.style;
+      rootStyle.setProperty('--img-wood', 'url("' + ASSETS.wood + '")');
+      rootStyle.setProperty('--img-stone', 'url("' + ASSETS.stone + '")');
+      var cartImg = document.getElementById('cartImg');
+      if (cartImg) cartImg.setAttribute('href', ASSETS.cart);
 
-      var ITEMS = {
-        dart:    { id: 'dart',    name: 'Poison Dart',    kind: 'Contraband',    tag: 'contraband', glyph: 'PD', cls: 'g-dart',   price: 13, stock: 10, intrinsic: 12, sellable: true,  card: false },
-        moon:    { id: 'moon',    name: 'Moonpetal',      kind: 'Herb',          tag: '',           glyph: 'MP', cls: 'g-herb',   price: 9,  stock: 8,  intrinsic: 10, sellable: true,  card: false },
-        iron:    { id: 'iron',    name: 'Iron Ingot',     kind: 'Metal',         tag: '',           glyph: 'II', cls: 'g-metal',  price: 29, stock: 4,  intrinsic: 30, sellable: true,  card: false },
-        draught: { id: 'draught', name: 'Healing Draught',kind: 'Potion',        tag: '',           glyph: 'HD', cls: 'g-potion', price: 18, stock: 5,  intrinsic: 15, sellable: true,  card: false },
-        cloak:   { id: 'cloak',   name: 'Fine Cloak',     kind: 'Gear',          tag: '',           glyph: 'FC', cls: 'g-gear',   price: 40, stock: 2,  intrinsic: 38, sellable: true,  card: false },
-        card:    { id: 'card',    name: 'MISDEALT',       kind: 'Sealclash card',tag: 'card',       glyph: 'SC', cls: 'g-card',   price: 75, stock: 1,  intrinsic: 0,  sellable: false, card: true }
-      };
-      var STOCK_ORDER = ['card', 'cloak', 'iron', 'draught', 'dart', 'moon'];
+      var TREE_HITS = 2;
+      var TREE_YIELD = 15;
+      var ROCK_HITS = 2;
+      var ROCK_YIELD = 6;
+      var TREE_REGROW_MS = 3500;
+      var ROCK_REGROW_MS = 4000;
+
+      // Costs from WoodBuildingPieceCatalog (game files): foundation 50, wall 30 each,
+      // door frame 35 + door 25, ceiling frame 35 + ceiling 25. Fire ring is a demo extra.
+      var STEPS = [
+        { id: 'foundation', name: 'Wood Foundation', note: 'Lay the floor of your home.', cost: { wood: 50 } },
+        { id: 'walls', name: 'Two Wood Walls', note: 'Two walls, 30 wood each.', cost: { wood: 60 } },
+        { id: 'door', name: 'Door Frame + Door', note: 'Frame 35 wood, door 25 wood.', cost: { wood: 60 } },
+        { id: 'roof', name: 'Ceiling Frame + Ceiling', note: 'Frame 35 wood, ceiling 25 wood.', cost: { wood: 60 } },
+        { id: 'fire', name: 'Stone Fire Ring', note: 'A warm fire for the first night.', cost: { stone: 12 } }
+      ];
 
       var state = null;
-      var bagRows = {};
-      var stockRows = {};
       var logLines = [];
-      var lastFrame = 0;
+      var regrowTimer = null;
 
+      var scene = document.getElementById('scene');
       var el = {
-        gold: document.getElementById('goldVal'),
-        purse: document.getElementById('purseVal'),
-        bag: document.getElementById('bagVal'),
-        stockList: document.getElementById('stockList'),
-        bagList: document.getElementById('bagList'),
-        logList: document.getElementById('logList'),
+        wood: document.getElementById('woodVal'),
+        stone: document.getElementById('stoneVal'),
+        home: document.getElementById('homeVal'),
+        progressNum: document.getElementById('progressNum'),
+        progressFill: document.getElementById('progressFill'),
+        progressBar: document.getElementById('progressBar'),
+        stepsList: document.getElementById('stepsList'),
+        restBtn: document.getElementById('restBtn'),
+        restNote: document.getElementById('restNote'),
+        restLabel: document.querySelector('#restBtn span'),
         winBox: document.getElementById('winBox'),
-        winText: document.getElementById('winText')
+        winText: document.getElementById('winText'),
+        logList: document.getElementById('logList'),
+        sceneHint: document.getElementById('sceneHint')
       };
 
       function freshState() {
         return {
-          gold: START_GOLD,
-          purse: START_PURSE,
-          stock: { dart: 10, moon: 8, iron: 4, draught: 5, cloak: 2, card: 1 },
-          bag: { dart: 24, moon: 12, iron: 3 },
-          pressure: {},   // item id -> saturation units (float)
-          won: false,
-          trades: 0
+          wood: 0,
+          stone: 0,
+          built: {},
+          rested: false,
+          actions: 0,
+          trees: {
+            tree1: { hits: TREE_HITS, regrowAt: 0 },
+            tree2: { hits: TREE_HITS, regrowAt: 0 }
+          },
+          rock: { hits: ROCK_HITS, regrowAt: 0 }
         };
       }
 
-      function pressurePercent(units) {
-        if (units <= 0) return 0;
-        var p = Math.round(units / UNITS_FOR_MAX * 100);
-        return Math.max(0, Math.min(100, p));
-      }
-
-      function sellMultiplier(units) {
-        var t = Math.max(0, Math.min(1, pressurePercent(units) / 100));
-        return 1 + (MIN_SELL_MULT - 1) * t;
-      }
-
-      function sellUnit(item) {
-        var units = state.pressure[item.id] || 0;
-        var base = Math.max(1, Math.round(item.intrinsic * BUYBACK));
-        var mult = sellMultiplier(units);
-        return Math.max(1, Math.round(base * mult));
-      }
-
-      function baseSellUnit(item) {
-        return Math.max(1, Math.round(item.intrinsic * BUYBACK));
-      }
-
-      function bagCount() {
+      function builtCount() {
         var n = 0;
-        for (var k in state.bag) if (state.bag[k] > 0) n++;
+        for (var i = 0; i < STEPS.length; i++) if (state.built[STEPS[i].id]) n++;
         return n;
+      }
+
+      function prevBuilt(index) {
+        return index === 0 || !!state.built[STEPS[index - 1].id];
+      }
+
+      function canAfford(step) {
+        for (var key in step.cost) {
+          if (state[key] < step.cost[key]) return false;
+        }
+        return true;
+      }
+
+      function neededText(step) {
+        var parts = [];
+        for (var key in step.cost) {
+          var missing = step.cost[key] - state[key];
+          if (missing > 0) parts.push(missing + ' ' + key);
+        }
+        return parts.join(' and ');
       }
 
       function addLog(text, cls) {
@@ -385,295 +775,312 @@
         el.logList.innerHTML = html;
       }
 
-      function glyphHtml(item) {
-        return '<div class="glyph ' + item.cls + '" aria-hidden="true">' + item.glyph + '</div>';
+      function costHtml(step) {
+        var out = '';
+        for (var key in step.cost) {
+          var short = state[key] < step.cost[key];
+          out += '<span class="cost-chip' + (key === 'stone' ? ' stone-chip' : '') + (short ? ' is-short' : '') + '">' +
+            '<i class="cost-ico ' + key + '" aria-hidden="true"></i>' + step.cost[key] + ' ' + key + '</span>';
+        }
+        return out;
       }
 
-      function renderStock() {
+      function renderSteps() {
         var html = '';
-        stockRows = {};
-        for (var i = 0; i < STOCK_ORDER.length; i++) {
-          var item = ITEMS[STOCK_ORDER[i]];
-          var stock = state.stock[item.id];
-          var isCard = !!item.card;
-          var btnLabel = isCard ? 'Buy 3 (limit 1)' : 'Buy 1';
-          html += '<div class="listing' + (isCard ? ' is-card' : '') + '" data-id="' + item.id + '">' +
-            glyphHtml(item) +
-            '<div>' +
-              '<div class="item-name">' + item.name + '</div>' +
-              '<div class="item-meta">' +
-                '<span class="tag' + (item.tag ? ' ' + item.tag : '') + '">' + item.kind + '</span>' +
-                '<span class="stock-line">Stock: <span class="stock-val" data-stock="' + item.id + '">' + stock + '</span></span>' +
-              '</div>' +
+        var count = builtCount();
+        for (var i = 0; i < STEPS.length; i++) {
+          var step = STEPS[i];
+          var built = !!state.built[step.id];
+          var unlocked = prevBuilt(i);
+          var afford = canAfford(step);
+          var disabled = built || !unlocked || !afford || state.rested;
+          var label = built ? 'Built' : !unlocked ? 'Locked' : afford ? 'Build' : 'Need more';
+          var cls = 'step-row' + (built ? ' is-built' : '') + (unlocked && !built && afford && !state.rested ? ' is-open' : '');
+          var title = '';
+          if (!built && !unlocked) title = 'Build ' + STEPS[i - 1].name + ' first.';
+          else if (!built && !afford) title = 'Still needed: ' + neededText(step) + '.';
+          html += '<div class="' + cls + '" data-step="' + step.id + '">' +
+            '<div class="step-mark" aria-hidden="true">' + (built ? '&#10003;' : String(i + 1)) + '</div>' +
+            '<div class="step-main">' +
+              '<div class="step-name">' + step.name + '</div>' +
+              '<div class="step-note">' + step.note + '</div>' +
+              '<div class="step-costs">' + costHtml(step) + '</div>' +
             '</div>' +
-            '<div class="buy-col">' +
-              '<span class="price">' + item.price + 'g<small>each</small></span>' +
-              '<button type="button" class="buy-btn" data-buy="' + item.id + '">' + btnLabel + '</button>' +
-            '</div>' +
+            '<button type="button" class="step-btn' + (built ? ' is-built' : '') + '" data-build="' + step.id + '"' +
+              (disabled ? ' disabled' : '') + (title ? ' title="' + title + '"' : '') + '>' + label + '</button>' +
           '</div>';
         }
-        el.stockList.innerHTML = html;
-        var btns = el.stockList.querySelectorAll('[data-buy]');
+        el.stepsList.innerHTML = html;
+        var btns = el.stepsList.querySelectorAll('[data-build]');
         for (var b = 0; b < btns.length; b++) {
           (function (btn) {
-            btn.addEventListener('click', function () { buy(btn.getAttribute('data-buy')); });
+            btn.addEventListener('click', function () { build(btn.getAttribute('data-build')); });
           })(btns[b]);
         }
       }
 
-      function renderBag() {
-        var html = '';
-        bagRows = {};
-        var order = ['dart', 'moon', 'iron', 'draught', 'cloak'];
-        var any = false;
-        for (var i = 0; i < order.length; i++) {
-          var item = ITEMS[order[i]];
-          var count = state.bag[item.id] || 0;
-          if (count <= 0) continue;
-          any = true;
-          html += '<div class="sell-row" data-id="' + item.id + '">' +
-            '<div class="sell-top">' +
-              glyphHtml(item) +
-              '<div>' +
-                '<div class="item-name">' + item.name + ' <span class="tag">x<span class="bag-count" data-count="' + item.id + '">' + count + '</span></span></div>' +
-                '<div class="item-meta">' +
-                  '<span>Base price: ' + baseSellUnit(item) + 'g</span>' +
-                  '<span class="tag' + (item.tag ? ' ' + item.tag : '') + '">' + item.kind + '</span>' +
-                '</div>' +
-              '</div>' +
-              '<div class="sell-btns">' +
-                '<span class="price"><span class="sell-unit" data-unit="' + item.id + '">' + sellUnit(item) + '</span>g<small>each now</small></span>' +
-                '<button type="button" class="buy-btn" data-sell1="' + item.id + '">Sell 1</button>' +
-                '<button type="button" class="buy-btn" data-sell8="' + item.id + '">Sell 8</button>' +
-                '<button type="button" class="buy-btn ghost" data-sellall="' + item.id + '">All</button>' +
-              '</div>' +
-            '</div>' +
-            '<div class="press-wrap">' +
-              '<div class="press-bar" role="progressbar" aria-label="' + item.name + ' sell pressure" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
-                '<div class="press-fill"></div>' +
-              '</div>' +
-              '<div class="press-text"><span class="press-label">Sell pressure <strong>0%</strong></span><span class="press-effect">Price x1.00</span></div>' +
-            '</div>' +
-          '</div>';
-        }
-        if (!any) {
-          html = '<p class="empty-note">Your bag is empty. Buy something from the Orian stock to sell later.</p>';
-        }
-        el.bagList.innerHTML = html;
+      function updateHud() {
+        var n = builtCount();
+        el.wood.textContent = String(state.wood);
+        el.stone.textContent = String(state.stone);
+        el.home.textContent = n + ' / ' + STEPS.length;
+        el.progressNum.textContent = n + ' / ' + STEPS.length;
+        el.progressFill.style.width = (n / STEPS.length * 100) + '%';
+        el.progressBar.setAttribute('aria-valuenow', String(n));
+      }
 
-        var rows = el.bagList.querySelectorAll('.sell-row');
-        for (var r = 0; r < rows.length; r++) {
-          var row = rows[r];
-          var id = row.getAttribute('data-id');
-          bagRows[id] = {
-            row: row,
-            unit: row.querySelector('.sell-unit'),
-            count: row.querySelector('.bag-count'),
-            bar: row.querySelector('.press-bar'),
-            fill: row.querySelector('.press-fill'),
-            label: row.querySelector('.press-label strong'),
-            effect: row.querySelector('.press-effect'),
-            sell1: row.querySelector('[data-sell1]'),
-            sell8: row.querySelector('[data-sell8]'),
-            sellAll: row.querySelector('[data-sellall]')
-          };
+      function updateLabels() {
+        var names = ['tree1', 'tree2'];
+        for (var i = 0; i < names.length; i++) {
+          var t = state.trees[names[i]];
+          var tl = scene.querySelector('.spot-label[data-node="' + names[i] + '"]');
+          if (!tl) continue;
+          var tired = t.hits <= 0;
+          tl.textContent = tired ? 'Tree regrowing...' : 'Chop tree +' + TREE_YIELD + ' wood';
+          tl.classList.toggle('is-tired', tired);
         }
-        var s1 = el.bagList.querySelectorAll('[data-sell1]');
-        for (var a = 0; a < s1.length; a++) {
-          (function (btn) {
-            btn.addEventListener('click', function () { sell(btn.getAttribute('data-sell1'), 1); });
-          })(s1[a]);
-        }
-        var s8 = el.bagList.querySelectorAll('[data-sell8]');
-        for (var e = 0; e < s8.length; e++) {
-          (function (btn) {
-            btn.addEventListener('click', function () {
-              var id = btn.getAttribute('data-sell8');
-              sell(id, Math.min(8, state.bag[id] || 0));
-            });
-          })(s8[e]);
-        }
-        var sa = el.bagList.querySelectorAll('[data-sellall]');
-        for (var c = 0; c < sa.length; c++) {
-          (function (btn) {
-            btn.addEventListener('click', function () {
-              var id = btn.getAttribute('data-sellall');
-              sell(id, state.bag[id] || 0);
-            });
-          })(sa[c]);
+        var rl = scene.querySelector('.spot-label[data-node="rock"]');
+        if (rl) {
+          var rtired = state.rock.hits <= 0;
+          rl.textContent = rtired ? 'Rock regrowing...' : 'Mine rock +' + ROCK_YIELD + ' stone';
+          rl.classList.toggle('is-tired', rtired);
         }
       }
 
-      function updateDynamic() {
-        el.gold.textContent = String(state.gold);
-        el.purse.textContent = String(state.purse);
-        el.bag.textContent = bagCount() + '/' + MAX_SLOTS;
-
-        // Sell rows: unit price, pressure bar, button states.
-        for (var id in bagRows) {
-          var row = bagRows[id];
-          if (!row) continue;
-          var item = ITEMS[id];
-          var count = state.bag[id] || 0;
-          if (count <= 0) continue;
-          var units = state.pressure[id] || 0;
-          var pct = pressurePercent(units);
-          var mult = sellMultiplier(units);
-          if (row.unit) row.unit.textContent = String(sellUnit(item));
-          if (row.count) row.count.textContent = String(count);
-          if (row.fill) row.fill.style.width = pct + '%';
-          if (row.bar) row.bar.setAttribute('aria-valuenow', String(pct));
-          if (row.label) row.label.textContent = pct + '%';
-          if (row.effect) row.effect.textContent = 'Price x' + mult.toFixed(2);
-          if (row.sell1) row.sell1.disabled = count <= 0;
-          if (row.sell8) row.sell8.disabled = count <= 0;
-          if (row.sellAll) row.sellAll.disabled = count <= 0;
-        }
-
-        // Buy buttons: afford, stock, bag space.
-        var used = bagCount();
-        for (var s = 0; s < STOCK_ORDER.length; s++) {
-          var itemId = STOCK_ORDER[s];
-          var it = ITEMS[itemId];
-          var btn = el.stockList.querySelector('[data-buy="' + itemId + '"]');
-          var stockEl = el.stockList.querySelector('[data-stock="' + itemId + '"]');
-          if (stockEl) stockEl.textContent = String(state.stock[itemId]);
-          if (!btn) continue;
-          var owns = (state.bag[itemId] || 0) > 0;
-          var hasSlot = owns || used < MAX_SLOTS;
-          btn.disabled = state.won || state.stock[itemId] <= 0 || state.gold < it.price || !hasSlot;
-        }
-      }
-
-      function refreshAll() {
-        renderStock();
-        renderBag();
-        updateDynamic();
-      }
-
-      function buy(id) {
-        if (state.won) return;
-        var item = ITEMS[id];
-        if (!item) return;
-        var requested = item.card ? 3 : 1;
-        // Sealclash cards clamp to one per trade, like the real Orian market.
-        var qty = item.card ? 1 : requested;
-        var clamped = item.card && requested > 1;
-        var price = item.price;
-
-        if (state.stock[id] <= 0) {
-          addLog('Out of stock.', 'warn');
-          return;
-        }
-        if (state.gold < price * qty) {
-          addLog('Not enough gold.', 'warn');
-          return;
-        }
-        var owns = (state.bag[id] || 0) > 0;
-        if (!owns && bagCount() >= MAX_SLOTS) {
-          addLog('Bag is full - sell an item first.', 'warn');
-          return;
-        }
-
-        state.gold -= price * qty;
-        state.purse += price * qty;
-        state.stock[id] -= qty;
-        state.bag[id] = (state.bag[id] || 0) + qty;
-        state.trades++;
-
-        if (clamped) {
-          addLog('Sealclash card limit: requested 3, bought 1x ' + item.name + ' for ' + (price * qty) + ' gold.', 'ok');
+      function updateRest() {
+        var all = builtCount() === STEPS.length;
+        if (state.rested) {
+          el.restBtn.disabled = true;
+          el.restBtn.classList.remove('is-ready');
+          el.restLabel.textContent = 'Night has fallen';
+          el.restNote.textContent = 'Reset the demo to play again';
+          el.sceneHint.innerHTML = '<strong>Night falls.</strong> Your home is warm and the Orian caravan is here. That is the end of this short slice.';
+        } else if (all) {
+          el.restBtn.disabled = false;
+          el.restBtn.classList.add('is-ready');
+          el.restLabel.textContent = 'Rest by the fire';
+          el.restNote.textContent = 'Your home is ready. End the demo.';
+          el.sceneHint.innerHTML = '<strong>Your home is ready.</strong> Rest by the fire to end the demo.';
         } else {
-          addLog('Bought ' + qty + 'x ' + item.name + ' - spent ' + (price * qty) + ' gold.', 'ok');
-        }
-
-        refreshAll();
-        checkWin();
-
-        if (!state.won && item.card) {
-          var still = GOAL_GOLD - state.gold;
-          if (still > 0) addLog('You have the card. Sell goods to get ' + still + ' more gold.', 'tip');
+          el.restBtn.disabled = true;
+          el.restBtn.classList.remove('is-ready');
+          el.restLabel.textContent = 'Rest by the fire';
+          el.restNote.textContent = 'Build all five steps first';
+          el.sceneHint.innerHTML = 'Tap a tree for wood. Tap the rock for stone. Then build your home step by step.';
         }
       }
 
-      function sell(id, qty) {
-        if (state.won) return;
-        var item = ITEMS[id];
-        if (!item || !item.sellable) return;
-        var have = state.bag[id] || 0;
-        if (have <= 0) return;
-        qty = Math.min(Math.max(1, qty), have);
-        var unit = sellUnit(item);
-        var total = unit * qty;
+      function updateAll() {
+        updateHud();
+        renderSteps();
+        updateLabels();
+        updateRest();
+      }
 
-        if (state.purse < total) {
-          addLog('The trader cannot afford that. The purse holds ' + state.purse + ' gold.', 'warn');
+      function floatGain(nodeEl, text, stone) {
+        var sRect = scene.getBoundingClientRect();
+        var nRect = nodeEl.getBoundingClientRect();
+        if (!sRect.width || !sRect.height) return;
+        var div = document.createElement('div');
+        div.className = 'float-gain' + (stone ? ' stone' : '');
+        div.textContent = text;
+        div.style.left = (((nRect.left + nRect.width / 2) - sRect.left) / sRect.width * 100) + '%';
+        div.style.top = (((nRect.top + nRect.height * 0.3) - sRect.top) / sRect.height * 100) + '%';
+        scene.appendChild(div);
+        window.setTimeout(function () {
+          if (div.parentNode) div.parentNode.removeChild(div);
+        }, 950);
+      }
+
+      function gatherNode(nodeName) {
+        if (state.rested) return;
+        var isRock = nodeName === 'rock';
+        var node = isRock ? state.rock : state.trees[nodeName];
+        if (!node) return;
+        var nodeEl = scene.querySelector('.node[data-node="' + nodeName + '"]');
+        var now = Date.now();
+
+        // Timers can slow down in a hidden tab. Treat a node as regrown once its time has passed.
+        if (node.hits <= 0 && now >= node.regrowAt) {
+          node.hits = isRock ? ROCK_HITS : TREE_HITS;
+          node.regrowAt = 0;
+          if (nodeEl) {
+            nodeEl.classList.remove('is-depleted');
+            nodeEl.setAttribute('aria-label', isRock ? 'Mine rock for stone' : 'Chop tree for wood');
+          }
+          updateLabels();
+        }
+
+        if (node.hits <= 0) {
+          var secs = Math.max(1, Math.ceil((node.regrowAt - now) / 1000));
+          addLog((isRock ? 'The rock is regrowing' : 'That tree is regrowing') + '. Wait ' + secs + ' more second' + (secs === 1 ? '' : 's') + '.', 'tip');
           return;
         }
 
-        var unitsBefore = state.pressure[id] || 0;
-        var pctBefore = pressurePercent(unitsBefore);
+        node.hits -= 1;
+        state.actions++;
+        var gain = isRock ? ROCK_YIELD : TREE_YIELD;
+        if (isRock) state.stone += gain;
+        else state.wood += gain;
 
-        state.bag[id] = have - qty;
-        if (state.bag[id] <= 0) delete state.bag[id];
-        state.gold += total;
-        state.purse -= total;
-        state.pressure[id] = unitsBefore + qty;
-        state.trades++;
+        addLog((isRock ? 'Mined the rock' : 'Chopped a tree') + ': +' + gain + ' ' + (isRock ? 'stone' : 'wood') + '.', 'ok');
 
-        var pctAfter = pressurePercent(state.pressure[id]);
-        var suffix = pctAfter > 0
-          ? ' Sell pressure rose from ' + pctBefore + '% to ' + pctAfter + '% - the trader now pays less per unit.'
-          : '';
-        addLog('Sold ' + qty + 'x ' + item.name + ' - gained ' + total + ' gold (' + unit + 'g each).' + suffix, 'ok');
+        if (nodeEl) {
+          var shaker = nodeEl.querySelector(isRock ? '.rock-shake' : '.tree-shake');
+          if (shaker) {
+            shaker.classList.remove('is-hit');
+            void shaker.getBoundingClientRect();
+            shaker.classList.add('is-hit');
+            window.setTimeout(function () { shaker.classList.remove('is-hit'); }, 290);
+          }
+          floatGain(nodeEl, '+' + gain + (isRock ? ' Stone' : ' Wood'), isRock);
 
-        refreshAll();
-        checkWin();
-      }
-
-      function checkWin() {
-        if (state.won) return;
-        var hasCard = (state.bag[GOAL_CARD] || 0) > 0;
-        if (hasCard && state.gold >= GOAL_GOLD) {
-          state.won = true;
-          el.winText.textContent = 'You bought ' + ITEMS[GOAL_CARD].name + ' and held ' + state.gold + ' gold. Trades made: ' + state.trades + '.';
-          el.winBox.classList.add('show');
-          updateDynamic();
-          if (typeof el.winBox.scrollIntoView === 'function') {
-            el.winBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (node.hits <= 0) {
+            node.regrowAt = now + (isRock ? ROCK_REGROW_MS : TREE_REGROW_MS);
+            nodeEl.classList.add('is-depleted');
+            nodeEl.setAttribute('aria-label', isRock ? 'Rock regrowing' : 'Tree regrowing');
+            addLog(isRock ? 'The rock broke apart. It will regrow in a moment.' : 'The tree fell. A new one will grow in a moment.', 'tip');
           }
         }
+        updateAll();
+      }
+
+      function build(id) {
+        if (state.rested) return;
+        var idx = -1;
+        for (var i = 0; i < STEPS.length; i++) {
+          if (STEPS[i].id === id) { idx = i; break; }
+        }
+        if (idx < 0) return;
+        var step = STEPS[idx];
+        if (state.built[id]) return;
+        if (!prevBuilt(idx)) {
+          addLog('Build ' + STEPS[idx - 1].name + ' first.', 'warn');
+          return;
+        }
+        if (!canAfford(step)) {
+          addLog('Not enough materials for ' + step.name + '. Still needed: ' + neededText(step) + '.', 'warn');
+          return;
+        }
+        for (var key in step.cost) state[key] -= step.cost[key];
+        state.built[id] = true;
+        state.actions++;
+        scene.classList.add('built-' + id);
+        addLog('Built ' + step.name + '.', 'ok');
+        updateAll();
+        if (builtCount() === STEPS.length) {
+          addLog('The fire crackles. Your home is ready - rest by the fire.', 'tip');
+        }
+      }
+
+      function rest() {
+        if (state.rested) return;
+        if (builtCount() !== STEPS.length) {
+          addLog('Finish your home before you rest.', 'warn');
+          return;
+        }
+        state.rested = true;
+        state.actions++;
+        // Bring back any cut trees and broken rock so the final night scene is whole.
+        var treeNames = ['tree1', 'tree2'];
+        for (var t = 0; t < treeNames.length; t++) {
+          state.trees[treeNames[t]].hits = TREE_HITS;
+          state.trees[treeNames[t]].regrowAt = 0;
+          var tn = scene.querySelector('.node[data-node="' + treeNames[t] + '"]');
+          if (tn) {
+            tn.classList.remove('is-depleted');
+            tn.setAttribute('aria-label', 'Chop tree for wood');
+          }
+        }
+        state.rock.hits = ROCK_HITS;
+        state.rock.regrowAt = 0;
+        var rn = scene.querySelector('.node[data-node="rock"]');
+        if (rn) {
+          rn.classList.remove('is-depleted');
+          rn.setAttribute('aria-label', 'Mine rock for stone');
+        }
+        scene.classList.add('is-resting');
+        el.winText.textContent = 'Your cabin stands, the fire is lit, and the Orian caravan has come up the dusk road. You finished in ' + state.actions + ' actions.';
+        el.winBox.classList.add('show');
+        addLog('Night falls. Your home is warm, and the Orian caravan arrives.', 'ok');
+        updateAll();
+        if (typeof el.winBox.scrollIntoView === 'function') {
+          el.winBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+
+      function regrowTick() {
+        if (!state || state.rested) return;
+        var now = Date.now();
+        var changed = false;
+        var names = ['tree1', 'tree2'];
+        for (var i = 0; i < names.length; i++) {
+          var name = names[i];
+          var t = state.trees[name];
+          if (t.hits <= 0 && now >= t.regrowAt) {
+            t.hits = TREE_HITS;
+            t.regrowAt = 0;
+            changed = true;
+            var n = scene.querySelector('.node[data-node="' + name + '"]');
+            if (n) {
+              n.classList.remove('is-depleted');
+              n.setAttribute('aria-label', 'Chop tree for wood');
+            }
+          }
+        }
+        if (state.rock.hits <= 0 && now >= state.rock.regrowAt) {
+          state.rock.hits = ROCK_HITS;
+          state.rock.regrowAt = 0;
+          changed = true;
+          var r = scene.querySelector('.node[data-node="rock"]');
+          if (r) {
+            r.classList.remove('is-depleted');
+            r.setAttribute('aria-label', 'Mine rock for stone');
+          }
+        }
+        if (changed) updateAll();
       }
 
       function reset() {
         state = freshState();
         logLines = [];
         el.winBox.classList.remove('show');
-        addLog('You meet the Orian caravan with ' + START_GOLD + ' gold and goods to sell.', 'tip');
-        refreshAll();
-      }
-
-      function tick() {
-        var ts = (window.performance && performance.now) ? performance.now() : Date.now();
-        if (!lastFrame) lastFrame = ts;
-        var dt = Math.min(0.5, (ts - lastFrame) / 1000);
-        lastFrame = ts;
-
-        for (var k in state.pressure) {
-          var v = state.pressure[k] - DECAY_PER_SECOND * dt;
-          if (v <= 0.05) delete state.pressure[k];
-          else state.pressure[k] = v;
+        scene.classList.remove('is-resting', 'built-foundation', 'built-walls', 'built-door', 'built-roof', 'built-fire');
+        var nodes = scene.querySelectorAll('.node');
+        for (var i = 0; i < nodes.length; i++) {
+          var node = nodes[i];
+          var name = node.getAttribute('data-node');
+          node.classList.remove('is-depleted');
+          node.setAttribute('aria-label', name === 'rock' ? 'Mine rock for stone' : 'Chop tree for wood');
         }
-        updateDynamic();
+        var floats = scene.querySelectorAll('.float-gain');
+        for (var f = 0; f < floats.length; f++) if (floats[f].parentNode) floats[f].parentNode.removeChild(floats[f]);
+        addLog('You reach a quiet plot on the Orian road at dusk.', 'tip');
+        updateAll();
       }
 
+      var nodes = scene.querySelectorAll('.node');
+      for (var n = 0; n < nodes.length; n++) {
+        (function (node) {
+          var name = node.getAttribute('data-node');
+          node.addEventListener('click', function () { gatherNode(name); });
+          node.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+              e.preventDefault();
+              gatherNode(name);
+            }
+          });
+        })(nodes[n]);
+      }
+
+      el.restBtn.addEventListener('click', rest);
       document.getElementById('resetTop').addEventListener('click', reset);
       document.getElementById('playAgain').addEventListener('click', reset);
       var dn = document.getElementById('discordNav');
       if (dn) dn.href = 'https://discord.gg/CH8GjWaDnx';
 
       reset();
-      window.setInterval(tick, 50);
+      regrowTimer = window.setInterval(regrowTick, 200);
     })();
   </script>
 </body>
