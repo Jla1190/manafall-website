@@ -1,10 +1,10 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  Frees safe temporary space so Manafall can install to C:\Manafall\Game (~4 GB needed).
+  Frees safe temporary space so Manafall can install to C:\Manafall\Game (~7 GB needed).
 #>
 param(
-    [long]$NeedBytes = 4GB
+    [long]$NeedBytes = 7GB
 )
 
 $ErrorActionPreference = 'Continue'
