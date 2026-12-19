@@ -1,13 +1,13 @@
 {
     "game":  "manafall",
     "platform":  "win64",
-    "version":  "0.1.43",
-    "url":  "https://github.com/Jla1190/manafall-website/releases/download/v0.1.43/manafall-0.1.43-win64.zip.001",
-    "url2":  "https://github.com/Jla1190/manafall-website/releases/download/v0.1.43/manafall-0.1.43-win64.zip.002",
-    "url3":  "https://github.com/Jla1190/manafall-website/releases/download/v0.1.43/manafall-0.1.43-win64.zip.003",
-    "sha256":  "0b2c7f3b0419d359f54ec9ffa27c760e4d084fb73fbb499b32b8b3271879d8f6",
-    "notes":  "Manafall 0.1.43\r\n\r\n- Reseat ruin loot when nearby terrain regenerates (fold Origin PR #46).\r\n- Remove invisible wall around Host Offline spawn / Galbesh pad blockers (fold Origin PR #47).\r\n- Keep post-0.1.42 Host Offline sky/clouds fix (menu weather handoff + sheet thin only when pass Recorded + deck floor).\r\n- Keeps local WIP (loot close, attack charge hold, WinKey, placement, CreateChunk mem, ice wolf, terrain, ruin pillar).",
+    "version":  "0.1.44",
+    "url":  "https://github.com/Jla1190/manafall-website/releases/download/v0.1.44/manafall-0.1.44-win64.zip.001",
+    "url2":  "https://github.com/Jla1190/manafall-website/releases/download/v0.1.44/manafall-0.1.44-win64.zip.002",
+    "url3":  "https://github.com/Jla1190/manafall-website/releases/download/v0.1.44/manafall-0.1.44-win64.zip.003",
+    "sha256":  "8b76982d31e59acd66b882367937e6295283a636a7e0219e9df2bfe46f462fbe",
+    "notes":  "Manafall 0.1.44\n\n- Shields: 8 original shields with offhand blocking. Wear and break show on your own screen, and hits from players and projectiles respect the block.\n- Cannon: networked cannon loads a cannonball from your hotbar and fires it. The ball is spent on your screen and on the server. The broken cannon model is repaired.\n- Message pigeon: sending and delivery fixed.\n- Villages and trade: blacksmith forge jobs keep running, each recipe has its own time, and forge quality and materials are held from the start. Market sell pressure decays and Orian trade keeps coins and cards correct. Warden owner controls improved.\n- Terrain dig: dig pits and tunnels with a shovel, place dirt, sand, snow, or stone, and find ore veins in stone.\n- Meteor strikes: a rare weekly meteor with a lootable meteorite, heat, smoke, sound, and camera shake.\n- Animals and travel: horse carriage with seats and tilt, wheeled cages, wood fences and gates, chickens follow wheat, and sharks swim smoothly.\n- New items and loot: Wizard Robe, Moondew Kelp, Stone Shovel, Ice Runebound golem, 6 witch lore books, armor fit fixes, and the loading screen now shows a creature preview with music.\n- Player regen after 60 seconds without damage, corpse level on the loot popup, and ruin vases stand upright with halved counts.\n- Flagged third-party art replaced with original or placeholder meshes.\n\nAuto-update downloads three parts. Leave ~7 GB free on your Windows drive.",
     "page":  "https://jla1190.github.io/manafall-website/#download",
     "mandatory":  true,
-    "publishedAt":  1790952819
+    "publishedAt":  1797695793
 }
