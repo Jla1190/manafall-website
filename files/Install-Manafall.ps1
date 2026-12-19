@@ -178,7 +178,7 @@ try {
     $drive = [IO.Path]::GetPathRoot($dest)
     $free = (New-Object IO.DriveInfo $drive).AvailableFreeSpace
     Log ('Free on {0} = {1:N1} GB' -f $drive, ($free / 1GB))
-    if ($free -lt 4GB) {
+    if ($free -lt 7GB) {
         Log 'Low disk space - cleaning Manafall temp leftovers first...'
         foreach ($pat in @('ManafallInstall-*', 'ManafallPatch-*', 'ManafallUpdate_*', 'manafall-update-*.zip', 'manafall-patch-*.zip')) {
             Get-ChildItem -LiteralPath $env:TEMP -Filter $pat -Force -ErrorAction SilentlyContinue | ForEach-Object {
@@ -189,8 +189,8 @@ try {
         $free = (New-Object IO.DriveInfo $drive).AvailableFreeSpace
         Log ('Free on {0} after cleanup = {1:N1} GB' -f $drive, ($free / 1GB))
     }
-    if ($free -lt 4GB) {
-        throw ('Need about 4 GB free on {0} (have {1:N1} GB). Run Clear-Space-For-Manafall.cmd, empty Recycle Bin, or install to another drive: powershell -File Install-Manafall.ps1 -InstallDir D:\Manafall\Game' -f $drive, ($free / 1GB))
+    if ($free -lt 7GB) {
+        throw ('Need about 7 GB free on {0} (have {1:N1} GB). Run Clear-Space-For-Manafall.cmd, empty Recycle Bin, or install to another drive: powershell -File Install-Manafall.ps1 -InstallDir D:\Manafall\Game' -f $drive, ($free / 1GB))
     }
 
     $source = Find-UnpackedSource
