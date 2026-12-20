@@ -1,13 +1,13 @@
 {
-    "game":  "manafall",
-    "platform":  "win64",
-    "version":  "0.1.44",
-    "url":  "https://github.com/Jla1190/manafall-website/releases/download/v0.1.44/manafall-0.1.44-win64.zip.001",
-    "url2":  "https://github.com/Jla1190/manafall-website/releases/download/v0.1.44/manafall-0.1.44-win64.zip.002",
-    "url3":  "https://github.com/Jla1190/manafall-website/releases/download/v0.1.44/manafall-0.1.44-win64.zip.003",
-    "sha256":  "8b76982d31e59acd66b882367937e6295283a636a7e0219e9df2bfe46f462fbe",
-    "notes":  "Manafall 0.1.44\n\n- Shields: 8 original shields with offhand blocking. Wear and break show on your own screen, and hits from players and projectiles respect the block.\n- Cannon: networked cannon loads a cannonball from your hotbar and fires it. The ball is spent on your screen and on the server. The broken cannon model is repaired.\n- Message pigeon: sending and delivery fixed.\n- Villages and trade: blacksmith forge jobs keep running, each recipe has its own time, and forge quality and materials are held from the start. Market sell pressure decays and Orian trade keeps coins and cards correct. Warden owner controls improved.\n- Terrain dig: dig pits and tunnels with a shovel, place dirt, sand, snow, or stone, and find ore veins in stone.\n- Meteor strikes: a rare weekly meteor with a lootable meteorite, heat, smoke, sound, and camera shake.\n- Animals and travel: horse carriage with seats and tilt, wheeled cages, wood fences and gates, chickens follow wheat, and sharks swim smoothly.\n- New items and loot: Wizard Robe, Moondew Kelp, Stone Shovel, Ice Runebound golem, 6 witch lore books, armor fit fixes, and the loading screen now shows a creature preview with music.\n- Player regen after 60 seconds without damage, corpse level on the loot popup, and ruin vases stand upright with halved counts.\n- Flagged third-party art replaced with original or placeholder meshes.\n\nAuto-update downloads three parts. Leave ~7 GB free on your Windows drive.",
-    "page":  "https://jla1190.github.io/manafall-website/#download",
-    "mandatory":  true,
-    "publishedAt":  1797695793
+    "game": "manafall",
+    "platform": "win64",
+    "version": "0.1.45",
+    "url": "https://github.com/Jla1190/manafall-website/releases/download/v0.1.45/manafall-0.1.45-win64.zip.001",
+    "url2": "https://github.com/Jla1190/manafall-website/releases/download/v0.1.45/manafall-0.1.45-win64.zip.002",
+    "url3": "https://github.com/Jla1190/manafall-website/releases/download/v0.1.45/manafall-0.1.45-win64.zip.003",
+    "sha256": "a8f09393ffac86141a7252ab8ddb713b4aaaed2f8556b197f622aea36e519781",
+    "notes": "Manafall 0.1.45\n\n- Spells: all 61 spell families pass the spell claim check. A projectile bolt now passes trap and aura triggers to hit the target behind them, and a fast bolt no longer flies through a target it lands inside.\n- Ember Rain: the storm pillar now lands on the nearest enemy in front of you when one is in range.\n- Casting: no more Unity physics warning on every projectile cast.\n- Spell making: reagent slot matching, twist rules, preview, and rollback fixes.\n- Blacksmith workshop: workshop access is checked on the server for heat jobs and upgrades, and clients see the same forge state.\n- Other combat, creature, and item fixes in this build.\n\nAuto-update downloads three parts. Leave ~7 GB free on your Windows drive.",
+    "page": "https://jla1190.github.io/manafall-website/#download",
+    "mandatory": true,
+    "publishedAt": 1797797253
 }
