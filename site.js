@@ -78,6 +78,15 @@
         'Android APK - sideload (allow Unknown apps). Join via Server Browser on same LAN/VPN.';
       androidNote.classList.add('ready');
     }
+  } else {
+    if (androidBtn) {
+      androidBtn.href = '#';
+      androidBtn.setAttribute('aria-disabled', 'true');
+      androidBtn.removeAttribute('target');
+      androidBtn.removeAttribute('rel');
+    }
+    if (androidLabel) androidLabel.textContent = cfg.androidDownloadLabel || 'Android - coming soon';
+    if (androidNote) androidNote.textContent = 'Android APK coming soon.';
   }
 
   const discordBtn = document.getElementById('discordBtn');

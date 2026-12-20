@@ -3,8 +3,8 @@ window.MANAFALL_SITE = {
   // Primary PC download: small installer that pulls the live GitHub multipart build.
   downloadUrl: "files/Install-Manafall.zip",
   downloadLabel: "Download for Windows",
-  androidDownloadUrl: "https://mega.nz/file/PJ0TEaCY#A_r5KoBl_hKKvjxySZwV73Q2iubmyBwyGeG30xlH8Tw",
-  androidDownloadLabel: "Download for Android",
+  androidDownloadUrl: "",
+  androidDownloadLabel: "Android - coming soon",
   creatorName: "Jean-Luc Alexander",
   discordUrl: "https://discord.gg/CH8GjWaDnx",
   itchUrl: "https://orangejuice90.itch.io/manafall",
