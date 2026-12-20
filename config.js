@@ -1,21 +1,12 @@
 window.MANAFALL_SITE = {
   kofiUrl: "https://ko-fi.com/manafall",
-  // Primary PC download: small installer that pulls the live GitHub multipart build.
-  downloadUrl: "files/Install-Manafall.zip",
-  downloadLabel: "Download for Windows",
-  androidDownloadUrl: "",
-  androidDownloadLabel: "Android - coming soon",
+  downloadUrl: "https://github.com/Jla1190/manafall-website/releases/tag/v0.1.45",
+  downloadLabel: "Download for Windows (v0.1.45)",
   creatorName: "Jean-Luc Alexander",
   discordUrl: "https://discord.gg/CH8GjWaDnx",
   itchUrl: "https://orangejuice90.itch.io/manafall",
   trailerUrl: "https://youtube.com/shorts/TudrqM7-3_A",
   githubRepo: "Jla1190/manafall-website",
-  // Browser demo (WebGL + WebSocket join). Host files under /webgl from Game/WebGL.
-  webglPlayPath: "play.html",
-  webglBuildPath: "webgl/index.html",
-  // Public demo host:port for Join Demo on HTTPS pages (needs wss reverse-proxy).
-  // Leave empty until the dedicated -browserDemo server is reachable; pass ?connect=host:port to override.
-  webglDemoEndpoint: "",
   counterApiBase: "https://abacus.jasoncameron.dev",
   counterNamespace: "manafall",
   ageRating: "Teen",
