@@ -5,7 +5,7 @@
     "url": "https://github.com/Jla1190/manafall-website/releases/download/v0.1.45/manafall-0.1.45-win64.zip.001",
     "url2": "https://github.com/Jla1190/manafall-website/releases/download/v0.1.45/manafall-0.1.45-win64.zip.002",
     "url3": "https://github.com/Jla1190/manafall-website/releases/download/v0.1.45/manafall-0.1.45-win64.zip.003",
-    "sha256": "a8f09393ffac86141a7252ab8ddb713b4aaaed2f8556b197f622aea36e519781",
+    "sha256": "cbb93cb47aa75f7d0a72187709ac769e8de98213808f1497494fe3a628d9352c",
     "notes": "Manafall 0.1.45\n\n- Spells: all 61 spell families pass the spell claim check. A projectile bolt now passes trap and aura triggers to hit the target behind them, and a fast bolt no longer flies through a target it lands inside.\n- Ember Rain: the storm pillar now lands on the nearest enemy in front of you when one is in range.\n- Casting: no more Unity physics warning on every projectile cast.\n- Spell making: reagent slot matching, twist rules, preview, and rollback fixes.\n- Blacksmith workshop: workshop access is checked on the server for heat jobs and upgrades, and clients see the same forge state.\n- Other combat, creature, and item fixes in this build.\n\nAuto-update downloads three parts. Leave ~7 GB free on your Windows drive.",
     "page": "https://jla1190.github.io/manafall-website/#download",
     "mandatory": true,
