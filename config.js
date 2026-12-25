@@ -1,6 +1,6 @@
 window.MANAFALL_SITE = {
   kofiUrl: "https://ko-fi.com/manafall",
-  downloadUrl: "https://github.com/Jla1190/manafall-website/releases/tag/v0.1.45",
+  downloadUrl: "files/Download-Manafall.cmd",
   downloadLabel: "Download for Windows (v0.1.45)",
   creatorName: "Jean-Luc Alexander",
   discordUrl: "https://discord.gg/CH8GjWaDnx",

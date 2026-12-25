@@ -57,7 +57,7 @@
     if (downloadLabel && cfg.downloadLabel) downloadLabel.textContent = cfg.downloadLabel;
     if (dlNote) {
       dlNote.textContent =
-        'Unzip, run Install-Manafall.cmd (keep the .ps1 next to it), leave the window open. Installs Manafall.exe to C:\\Manafall\\Game (~3.1 GB). Current build: 0.1.44.';
+        'Downloads the Manafall downloader. Open it to get the current game. Thanks for playing Manafall.';
       dlNote.classList.add('ready');
     }
   }
